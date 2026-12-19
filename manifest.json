@@ -1,0 +1,12 @@
+{
+  "name": "Churrikos · Ventas",
+  "short_name": "Churrikos",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff7ec",
+  "theme_color": "#7a3e12",
+  "icons": [
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

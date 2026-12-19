@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a3e12">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono.svg">
+<title>Churrikos · Ventas</title>
+<style>
+  :root { --cafe:#7a3e12; --crema:#fff7ec; --oro:#f2a93b; --verde:#1f8a4c; --rojo:#c0392b; --gris:#6b6b6b; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--crema); color:#222; font-size:18px; }
+  header { background:var(--cafe); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
+  header .marca { font-weight:800; font-size:20px; flex:1; }
+  header .tasa { font-size:14px; text-align:right; line-height:1.2; }
+  .aviso { background:#ffe1a8; color:#5a3b00; padding:8px 14px; font-size:15px; display:none; }
+  .aviso.on { display:block; }
+  nav { display:flex; background:#fff; border-bottom:2px solid #eedcc4; position:sticky; top:52px; z-index:4; }
+  nav button { flex:1; padding:12px 4px; border:0; background:none; font-size:16px; font-weight:700; color:var(--gris); }
+  nav button.on { color:var(--cafe); border-bottom:4px solid var(--oro); }
+  main { padding:12px; padding-bottom:150px; max-width:760px; margin:0 auto; }
+  .oculto { display:none !important; }
+  .cats { display:flex; flex-wrap:wrap; gap:8px; padding-bottom:8px; }
+  .cats button { border:2px solid var(--cafe); background:#fff; color:var(--cafe); border-radius:22px; padding:8px 14px; font-size:17px; font-weight:700; white-space:nowrap; }
+  .cats button.on { background:var(--cafe); color:#fff; }
+  .prods { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:6px; }
+  .prod { background:#fff; border:2px solid #eedcc4; border-radius:14px; padding:12px; text-align:left; font-size:16px; min-height:96px; position:relative; }
+  .prod:active { background:#fdebd3; }
+  .prod b { display:block; font-size:16px; margin-bottom:6px; }
+  .prod .usd { font-size:20px; font-weight:800; color:var(--cafe); }
+  .prod .bs { font-size:14px; color:var(--gris); }
+  .prod .cant { position:absolute; top:-8px; right:-6px; background:var(--verde); color:#fff; border-radius:14px; min-width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-weight:800; }
+  .barra { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:3px solid var(--oro); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px; z-index:6; }
+  .barra .tot { flex:1; }
+  .barra .tot .u { font-size:26px; font-weight:900; color:var(--cafe); }
+  .barra .tot .b { font-size:17px; color:#333; }
+  .btn { border:0; border-radius:14px; padding:14px 18px; font-size:19px; font-weight:800; background:var(--verde); color:#fff; }
+  .btn.sec { background:#eee; color:#333; }
+  .btn.rojo { background:var(--rojo); }
+  .btn.cafe { background:var(--cafe); }
+  .btn:disabled { opacity:.45; }
+  .tarjeta { background:#fff; border:2px solid #eedcc4; border-radius:14px; padding:14px; margin-bottom:12px; }
+  .fila { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #f0e4d4; }
+  .fila:last-child { border-bottom:0; }
+  .fila .n { flex:1; }
+  .mas { width:42px; height:42px; border-radius:50%; border:2px solid var(--cafe); background:#fff; font-size:24px; font-weight:800; color:var(--cafe); }
+  label { display:block; font-weight:700; margin:12px 0 6px; }
+  input, select { width:100%; font-size:22px; padding:12px; border:2px solid #d9c3a5; border-radius:12px; background:#fff; }
+  .grande { font-size:30px; font-weight:900; color:var(--cafe); }
+  .ok { color:var(--verde); font-weight:800; }
+  .mal { color:var(--rojo); font-weight:800; }
+  .pin { max-width:320px; margin:30px auto; text-align:center; }
+  .pin .puntos { font-size:40px; letter-spacing:14px; height:56px; }
+  .teclado { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
+  .teclado button { font-size:30px; font-weight:800; padding:18px 0; border-radius:16px; border:2px solid #eedcc4; background:#fff; }
+  table { width:100%; border-collapse:collapse; font-size:16px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #f0e4d4; text-align:left; }
+  td.r, th.r { text-align:right; }
+  .chico { font-size:14px; color:var(--gris); }
+  .dos { display:flex; gap:10px; }
+  .dos > * { flex:1; }
+  .anulada { text-decoration:line-through; opacity:.5; }
+  .toast { position:fixed; left:50%; top:70px; transform:translateX(-50%); background:#222; color:#fff; padding:12px 20px; border-radius:12px; font-size:17px; z-index:20; display:none; }
+</style>
+</head>
+<body>
+
+<!-- ENTRADA CON CLAVE -->
+<section id="vEntrar" class="pin">
+  <h1 style="color:var(--cafe);margin-bottom:4px">Churrikos W&amp;A</h1>
+  <div class="chico">Escribe tu clave</div>
+  <div class="puntos" id="pinPuntos"></div>
+  <div class="mal" id="pinError"></div>
+  <div class="teclado" id="teclado"></div>
+</section>
+
+<!-- APP -->
+<div id="vApp" class="oculto">
+  <header>
+    <div class="marca">Churrikos</div>
+    <div class="tasa"><div id="hTasa">Tasa: —</div><div id="hQuien" class="chico" style="color:#f5dcc0"></div></div>
+  </header>
+  <div class="aviso" id="aviso"></div>
+  <nav>
+    <button data-v="vender" class="on">Vender</button>
+    <button data-v="calc">Calculadora</button>
+    <button data-v="resumen">Ventas</button>
+    <button data-v="admin" id="navAdmin" class="oculto">Ajustes</button>
+  </nav>
+
+  <main>
+    <!-- VENDER -->
+    <section id="pVender">
+      <div class="cats" id="cats"></div>
+      <div class="prods" id="prods"></div>
+      <div class="tarjeta" id="carrito" style="margin-top:14px"></div>
+    </section>
+
+    <!-- COBRAR -->
+    <section id="pCobrar" class="oculto">
+      <div class="tarjeta">
+        <div class="chico">Total a cobrar</div>
+        <div class="grande" id="cTotU"></div>
+        <div style="font-size:22px;font-weight:700" id="cTotB"></div>
+      </div>
+      <div class="dos">
+        <button class="btn cafe" id="todoUsd">Todo en $</button>
+        <button class="btn cafe" id="todoBs">Todo en Bs</button>
+      </div>
+      <label>Recibido en dólares (efectivo)</label>
+      <input id="pagoUsd" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+      <label>Recibido en bolívares</label>
+      <input id="pagoBs" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
+      <label>¿Cómo pagó los bolívares?</label>
+      <select id="metodoBs"><option>Pago móvil</option><option>Punto de venta</option><option>Efectivo Bs</option><option>Transferencia</option></select>
+      <div class="tarjeta" style="margin-top:14px" id="cEstado"></div>
+      <div id="cVueltoEn" class="oculto">
+        <label>¿El vuelto lo das en…?</label>
+        <div class="dos"><button class="btn sec" data-vu="usd">Dólares</button><button class="btn sec" data-vu="bs">Bolívares</button></div>
+      </div>
+      <div class="dos" style="margin-top:16px">
+        <button class="btn sec" id="cVolver">Volver</button>
+        <button class="btn" id="cConfirmar" disabled>Guardar venta</button>
+      </div>
+    </section>
+
+    <!-- CALCULADORA -->
+    <section id="pCalc" class="oculto">
+      <div class="tarjeta">
+        <label>Dólares ($)</label>
+        <input id="calcUsd" type="number" inputmode="decimal" step="0.01" placeholder="0">
+        <label>Bolívares (Bs)</label>
+        <input id="calcBs" type="number" inputmode="decimal" step="0.01" placeholder="0">
+        <p class="chico" id="calcTasa"></p>
+      </div>
+    </section>
+
+    <!-- RESUMEN -->
+    <section id="pResumen" class="oculto">
+      <div class="dos" style="margin-bottom:10px">
+        <button class="btn sec" data-dia="0">Hoy</button>
+        <button class="btn sec" data-dia="1">Ayer</button>
+        <input id="rFecha" type="date" style="font-size:18px">
+      </div>
+      <div class="tarjeta" id="rTotales"></div>
+      <div class="tarjeta" id="rLista"></div>
+    </section>
+
+    <!-- AJUSTES (solo dueña) -->
+    <section id="pAdmin" class="oculto">
+      <div class="tarjeta">
+        <h3 style="margin-top:0">Tasa del dólar</h3>
+        <p class="chico" id="aTasaInfo"></p>
+        <label>Poner tasa a mano (solo si la automática falla)</label>
+        <div class="dos"><input id="aTasa" type="number" inputmode="decimal" step="0.0001"><button class="btn cafe" id="aTasaGuardar">Guardar</button></div>
+      </div>
+      <div class="tarjeta">
+        <h3 style="margin-top:0">Vendedores</h3>
+        <div id="aVend"></div>
+        <label>Nuevo vendedor</label>
+        <input id="aVNombre" placeholder="Nombre">
+        <input id="aVPin" type="number" inputmode="numeric" placeholder="Clave (4 a 6 números)" style="margin-top:8px">
+        <button class="btn cafe" id="aVAgregar" style="margin-top:8px;width:100%">Agregar vendedor</button>
+      </div>
+      <div class="tarjeta">
+        <h3 style="margin-top:0">Productos y precios</h3>
+        <div id="aProd"></div>
+        <label>Producto nuevo</label>
+        <input id="aPNombre" placeholder="Nombre">
+        <div class="dos" style="margin-top:8px">
+          <input id="aPCat" placeholder="Categoría" list="listaCats">
+          <input id="aPPrecio" type="number" inputmode="decimal" step="0.01" placeholder="Precio $">
+        </div>
+        <datalist id="listaCats"></datalist>
+        <button class="btn cafe" id="aPAgregar" style="margin-top:8px;width:100%">Agregar producto</button>
+      </div>
+      <button class="btn rojo" id="salir" style="width:100%">Cerrar sesión en este teléfono</button>
+    </section>
+  </main>
+
+  <div class="barra" id="barra">
+    <div class="tot"><div class="u" id="bTotU">$0.00</div><div class="b" id="bTotB">Bs 0,00</div></div>
+    <button class="btn" id="bCobrar" disabled>Cobrar</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPA = 'https://fltfvxruaxaoqhzweyvg.supabase.co/rest/v1/rpc/';
+const KEY = 'sb_publishable_WBwr1l7d8WZZyQ_1VQWavQ_5xysIh04';
+const TASA_API = 'https://ve.dolarapi.com/v1/dolares/oficial';
+const $ = id => document.getElementById(id);
+const LS = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+let S = { pin: LS.get('pin', null), yo: LS.get('yo', null), cat: null, carrito: {}, vueltoEn: 'usd' };
+let CAT = LS.get('catalogo', { productos: [], tasa: null });
+
+const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+const fU = n => '$' + r2(n).toFixed(2);
+const fB = n => 'Bs ' + r2(n).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const tasa = () => CAT.tasa ? Number(CAT.tasa.bs_por_usd) : 0;
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c === 'x' ? r : (r&3|8)).toString(16); }));
+function toast(t, ms = 2200) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', ms); }
+
+async function rpc(fn, args = {}) {
+  const res = await fetch(SUPA + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const txt = await res.text();
+  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch {}
+  if (!res.ok) { const err = new Error((data && data.message) || ('Error ' + res.status)); err.servidor = true; throw err; }
+  return data;
+}
+const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo la dueña puede hacer esto', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida' };
+const msg = e => MENSAJES[e.message] || (e.servidor ? e.message : 'Sin conexión. Intenta de nuevo.');
+
+/* ---------- ENTRADA ---------- */
+let pinTxt = '';
+function pintarPin() { $('pinPuntos').textContent = '•'.repeat(pinTxt.length); }
+['1','2','3','4','5','6','7','8','9','Borrar','0','Entrar'].forEach(k => {
+  const b = document.createElement('button'); b.textContent = k;
+  if (k === 'Entrar') { b.style.background = 'var(--verde)'; b.style.color = '#fff'; b.style.fontSize = '20px'; }
+  if (k === 'Borrar') b.style.fontSize = '20px';
+  b.onclick = async () => {
+    $('pinError').textContent = '';
+    if (k === 'Borrar') pinTxt = pinTxt.slice(0, -1);
+    else if (k === 'Entrar') {
+      if (pinTxt.length < 4) return;
+      try { const yo = await rpc('entrar', { p_pin: pinTxt }); S.pin = pinTxt; S.yo = yo; LS.set('pin', pinTxt); LS.set('yo', yo); pinTxt = ''; iniciar(); }
+      catch (e) { $('pinError').textContent = msg(e); pinTxt = ''; }
+    } else if (pinTxt.length < 6) pinTxt += k;
+    pintarPin();
+  };
+  $('teclado').appendChild(b);
+});
+
+/* ---------- DATOS ---------- */
+async function cargarCatalogo() {
+  try { CAT = await rpc('catalogo', { p_pin: S.pin }); LS.set('catalogo', CAT); }
+  catch (e) { if (e.message === 'CLAVE_INCORRECTA') return salir(); }
+  // respaldo: si la tasa guardada tiene más de 1 día, la busca directo y la comparte
+  const vieja = !CAT.tasa || (Date.now() - new Date(CAT.tasa.creado_en).getTime()) > 26 * 3600e3;
+  if (vieja) {
+    try {
+      const r = await (await fetch(TASA_API)).json();
+      if (r && r.promedio > 0) {
+        await rpc('guardar_tasa', { p_pin: S.pin, p_tasa: r.promedio, p_fuente: 'BCV automática', p_fecha: r.fechaActualizacion });
+        CAT = await rpc('catalogo', { p_pin: S.pin }); LS.set('catalogo', CAT);
+      }
+    } catch {}
+  }
+  pintarTodo();
+}
+function pintarTasa() {
+  const t = CAT.tasa;
+  $('hTasa').textContent = t ? 'Tasa BCV: ' + Number(t.bs_por_usd).toLocaleString('es-VE', { maximumFractionDigits: 2 }) : 'Tasa: sin dato';
+  $('calcTasa').textContent = t ? `1 $ = ${fB(t.bs_por_usd)} · ${t.fuente} · ${new Date(t.creado_en).toLocaleString('es-VE')}` : '';
+}
+
+/* ---------- COLA SIN INTERNET ---------- */
+function cola() { return LS.get('cola', []); }
+async function enviarCola() {
+  if (enviarCola.ocupado) return; enviarCola.ocupado = true;
+  try {
+    const q = cola(); const enviadas = new Set();
+    for (const v of q) {
+      try { await rpc('registrar_venta', { p_pin: S.pin, p_venta: v }); enviadas.add(v.id); }
+      catch (e) { if (!e.servidor) break; }  // sin internet: se reintenta luego
+    }
+    // se relee la cola por si entró una venta nueva mientras se enviaba
+    LS.set('cola', cola().filter(v => !enviadas.has(v.id)));
+  } finally { enviarCola.ocupado = false; avisoCola(); }
+}
+function avisoCola() {
+  const n = cola().length, a = $('aviso');
+  a.classList.toggle('on', n > 0);
+  a.textContent = n ? `⏳ ${n} venta(s) guardada(s) en este teléfono, se enviarán cuando haya internet.` : '';
+}
+window.addEventListener('online', enviarCola);
+setInterval(enviarCola, 60000);
+
+/* ---------- VENDER ---------- */
+function categorias() { return [...new Set(CAT.productos.filter(p => p.activo).map(p => p.categoria))]; }
+function pintarVender() {
+  const cats = categorias(); if (!S.cat || !cats.includes(S.cat)) S.cat = cats[0];
+  $('cats').innerHTML = ''; cats.forEach(c => { const b = document.createElement('button'); b.textContent = c; if (c === S.cat) b.className = 'on'; b.onclick = () => { S.cat = c; pintarVender(); }; $('cats').appendChild(b); });
+  $('prods').innerHTML = '';
+  CAT.productos.filter(p => p.activo && p.categoria === S.cat).forEach(p => {
+    const b = document.createElement('button'); b.className = 'prod';
+    const n = S.carrito[p.id] || 0;
+    b.innerHTML = `<b></b><div class="usd">${fU(p.precio_usd)}</div><div class="bs">${fB(p.precio_usd * tasa())}</div>${n ? `<div class="cant">${n}</div>` : ''}`;
+    b.querySelector('b').textContent = p.nombre;
+    b.onclick = () => { S.carrito[p.id] = (S.carrito[p.id] || 0) + 1; pintarVender(); };
+    $('prods').appendChild(b);
+  });
+  pintarCarrito();
+}
+function lineas() { return Object.entries(S.carrito).filter(([, n]) => n > 0).map(([id, n]) => { const p = CAT.productos.find(x => x.id === id); return p ? { id, nombre: p.nombre, precio_usd: Number(p.precio_usd), cant: n } : null; }).filter(Boolean); }
+function totalUsd() { return r2(lineas().reduce((s, l) => s + l.precio_usd * l.cant, 0)); }
+function pintarCarrito() {
+  const ls = lineas(), c = $('carrito');
+  c.classList.toggle('oculto', !ls.length);
+  c.innerHTML = '<div class="chico" style="margin-bottom:4px">Pedido</div>';
+  ls.forEach(l => {
+    const f = document.createElement('div'); f.className = 'fila';
+    f.innerHTML = `<button class="mas">−</button><div class="n"><b>${l.cant}</b> × <span></span><div class="chico">${fU(l.precio_usd * l.cant)} · ${fB(l.precio_usd * l.cant * tasa())}</div></div><button class="mas">+</button>`;
+    f.querySelector('span').textContent = l.nombre;
+    const [menos, mas] = f.querySelectorAll('button');
+    menos.onclick = () => { S.carrito[l.id]--; pintarVender(); };
+    mas.onclick = () => { S.carrito[l.id]++; pintarVender(); };
+    c.appendChild(f);
+  });
+  if (ls.length) { const v = document.createElement('button'); v.className = 'btn sec'; v.style.marginTop = '8px'; v.textContent = 'Vaciar pedido'; v.onclick = () => { S.carrito = {}; pintarVender(); }; c.appendChild(v); }
+  const tu = totalUsd();
+  $('bTotU').textContent = fU(tu); $('bTotB').textContent = fB(tu * tasa());
+  $('bCobrar').disabled = !tu || !tasa();
+}
+
+/* ---------- COBRAR ---------- */
+function abrirCobro() {
+  ver('cobrar');
+  const tu = totalUsd();
+  $('cTotU').textContent = fU(tu); $('cTotB').textContent = fB(tu * tasa());
+  $('pagoUsd').value = ''; $('pagoBs').value = ''; S.vueltoEn = 'usd';
+  calcCobro();
+}
+function calcCobro() {
+  const tu = totalUsd(), t = tasa();
+  const pu = Number($('pagoUsd').value) || 0, pb = Number($('pagoBs').value) || 0;
+  const difBs = r2(pu * t + pb - r2(tu * t)), dif = difBs / t;  // se cuenta en Bs para no arrastrar redondeos
+  const e = $('cEstado');
+  if (pu === 0 && pb === 0) e.innerHTML = '<span class="chico">Escribe lo que te dieron, o toca «Todo en $» / «Todo en Bs».</span>';
+  else if (difBs <= -0.5) e.innerHTML = `<div class="mal">Falta: ${fB(-difBs)} · ${fU(-dif)}</div>`;
+  else if (difBs >= 0.5) e.innerHTML = `<div class="ok">Vuelto: ${fU(dif)} · ${fB(difBs)}</div>`;
+  else e.innerHTML = '<div class="ok">✓ Pago completo</div>';
+  $('cVueltoEn').classList.toggle('oculto', !(difBs >= 0.5));
+  document.querySelectorAll('[data-vu]').forEach(b => { b.className = 'btn ' + (b.dataset.vu === S.vueltoEn ? 'cafe' : 'sec'); });
+  $('cConfirmar').disabled = difBs <= -0.5;
+}
+$('pagoUsd').oninput = calcCobro; $('pagoBs').oninput = calcCobro;
+$('todoUsd').onclick = () => { $('pagoUsd').value = totalUsd().toFixed(2); $('pagoBs').value = ''; calcCobro(); };
+$('todoBs').onclick = () => { $('pagoBs').value = r2(totalUsd() * tasa()).toFixed(2); $('pagoUsd').value = ''; calcCobro(); };
+document.querySelectorAll('[data-vu]').forEach(b => b.onclick = () => { S.vueltoEn = b.dataset.vu; calcCobro(); });
+$('cVolver').onclick = () => ver('vender');
+$('bCobrar').onclick = abrirCobro;
+$('cConfirmar').onclick = async () => {
+  const tu = totalUsd(), t = tasa();
+  let pu = Number($('pagoUsd').value) || 0, pb = Number($('pagoBs').value) || 0;
+  const difBs = r2(pu * t + pb - r2(tu * t));
+  if (difBs <= -0.5) return;
+  let vueltoUsd = 0;
+  if (difBs >= 0.5) {
+    if (S.vueltoEn === 'usd') vueltoUsd = r2(difBs / t);   // sale de la caja de dólares
+    else pb = r2(pb - difBs);                               // sale de los bolívares: se guarda lo que quedó
+  }
+  const venta = { id: uuid(), creado_en: new Date().toISOString(), tasa: t, total_usd: tu, total_bs: r2(tu * t),
+    pago_usd: r2(pu), pago_bs: r2(pb), metodo_bs: pb > 0 ? $('metodoBs').value : null, vuelto_usd: r2(vueltoUsd),
+    items: lineas().map(l => ({ nombre: l.nombre, cant: l.cant, precio_usd: l.precio_usd })) };
+  const q = cola(); q.push(venta); LS.set('cola', q);
+  S.carrito = {}; ver('vender'); pintarVender();
+  toast('✓ Venta guardada');
+  enviarCola();
+};
+
+/* ---------- CALCULADORA ---------- */
+$('calcUsd').oninput = () => { const v = Number($('calcUsd').value); $('calcBs').value = v ? r2(v * tasa()).toFixed(2) : ''; };
+$('calcBs').oninput = () => { const v = Number($('calcBs').value); $('calcUsd').value = v ? r2(v / tasa()).toFixed(2) : ''; };
+
+/* ---------- RESUMEN ---------- */
+function rango(fechaStr) { const d = new Date(fechaStr + 'T00:00:00'); const h = new Date(d); h.setDate(h.getDate() + 1); return [d.toISOString(), h.toISOString()]; }
+function hoyStr(menos = 0) { const d = new Date(); d.setDate(d.getDate() - menos); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+async function cargarResumen() {
+  const [desde, hasta] = rango($('rFecha').value || hoyStr());
+  $('rTotales').innerHTML = 'Cargando…'; $('rLista').innerHTML = '';
+  let r; try { r = await rpc('resumen', { p_pin: S.pin, p_desde: desde, p_hasta: hasta }); } catch (e) { $('rTotales').textContent = msg(e); return; }
+  const pend = cola().length ? `<p class="mal">${cola().length} venta(s) de este teléfono aún no se enviaron y no salen aquí.</p>` : '';
+  let tu = 0, tb = 0, ru = 0, rb = 0, n = 0;
+  let h = '<table><tr><th>Vendedor</th><th class="r">Ventas</th><th class="r">Total</th><th class="r">Caja $</th><th class="r">Bs recibidos</th></tr>';
+  r.por_vendedor.forEach(v => { tu += +v.total_usd; tb += +v.total_bs; ru += +v.recibido_usd; rb += +v.recibido_bs; n += v.ventas;
+    h += `<tr><td>${esc(v.nombre)}</td><td class="r">${v.ventas}</td><td class="r">${fU(v.total_usd)}<div class="chico">${fB(v.total_bs)}</div></td><td class="r">${fU(v.recibido_usd)}</td><td class="r">${fB(v.recibido_bs)}</td></tr>`; });
+  if (r.por_vendedor.length > 1) h += `<tr><th>Total</th><th class="r">${n}</th><th class="r">${fU(tu)}<div class="chico">${fB(tb)}</div></th><th class="r">${fU(ru)}</th><th class="r">${fB(rb)}</th></tr>`;
+  h += '</table>';
+  $('rTotales').innerHTML = pend + (r.por_vendedor.length ? h : '<p class="chico">No hay ventas este día.</p>') + '<p class="chico">«Caja $» = dólares en efectivo que deben estar en la caja (ya restado el vuelto). «Bs recibidos» = lo que entró en bolívares.</p>';
+  r.ventas.forEach(v => {
+    const d = document.createElement('div'); d.className = 'fila' + (v.anulada ? ' anulada' : '');
+    const det = v.items.map(i => i.cant + '× ' + i.nombre).join(', ');
+    const pago = [v.pago_usd > 0 ? fU(v.pago_usd) + ' efectivo' : '', v.pago_bs > 0 ? fB(v.pago_bs) + ' ' + (v.metodo_bs || '') : ''].filter(Boolean).join(' + ');
+    d.innerHTML = `<div class="n"><b>${new Date(v.hora).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' })}</b> · ${esc(v.vendedor)} · <b>${fU(v.total_usd)}</b><div class="chico">${esc(det)}</div><div class="chico">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}${v.anulada ? ' · ANULADA' : ''}</div></div>`;
+    if (S.yo.es_admin && !v.anulada) { const b = document.createElement('button'); b.className = 'btn sec'; b.style.padding = '8px 10px'; b.style.fontSize = '14px'; b.textContent = 'Anular';
+      b.onclick = async () => { if (!confirm('¿Anular esta venta? Ya no se sumará en el total.')) return; try { await rpc('anular_venta', { p_pin: S.pin, p_id: v.id }); cargarResumen(); } catch (e) { toast(msg(e)); } };
+      d.appendChild(b); }
+    $('rLista').appendChild(d);
+  });
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+document.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { $('rFecha').value = hoyStr(+b.dataset.dia); cargarResumen(); });
+$('rFecha').onchange = cargarResumen;
+
+/* ---------- AJUSTES ---------- */
+async function cargarAdmin() {
+  const t = CAT.tasa; $('aTasaInfo').textContent = t ? `Ahora: ${fB(t.bs_por_usd)} por dólar (${t.fuente}, ${new Date(t.creado_en).toLocaleString('es-VE')}). Se actualiza sola cada 20 minutos.` : '';
+  try {
+    const vs = await rpc('vendedores_lista', { p_pin: S.pin });
+    $('aVend').innerHTML = '';
+    vs.forEach(v => { const f = document.createElement('div'); f.className = 'fila';
+      f.innerHTML = `<div class="n"><b></b><div class="chico">${v.es_admin ? 'Dueña' : 'Vendedor'} · ${v.activo ? 'activo' : 'DESACTIVADO'}</div></div>`;
+      f.querySelector('b').textContent = v.nombre;
+      const cl = document.createElement('button'); cl.className = 'btn sec'; cl.style.cssText = 'padding:8px 10px;font-size:14px'; cl.textContent = 'Cambiar clave';
+      cl.onclick = async () => { const p = prompt('Nueva clave para ' + v.nombre + ' (4 a 6 números):'); if (!p) return; try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { id: v.id, pin: p } }); toast('Clave cambiada'); if (v.id === S.yo.id) { S.pin = p; LS.set('pin', p); } } catch (e) { toast(msg(e)); } };
+      f.appendChild(cl);
+      if (!v.es_admin) { const ac = document.createElement('button'); ac.className = 'btn sec'; ac.style.cssText = 'padding:8px 10px;font-size:14px'; ac.textContent = v.activo ? 'Desactivar' : 'Activar';
+        ac.onclick = async () => { try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { id: v.id, activo: !v.activo } }); cargarAdmin(); } catch (e) { toast(msg(e)); } };
+        f.appendChild(ac); }
+      $('aVend').appendChild(f); });
+  } catch (e) { $('aVend').textContent = msg(e); }
+  $('listaCats').innerHTML = categorias().map(c => `<option value="${esc(c)}">`).join('');
+  $('aProd').innerHTML = '';
+  CAT.productos.forEach(p => { const f = document.createElement('div'); f.className = 'fila';
+    f.innerHTML = `<div class="n"><b></b><div class="chico"></div></div><input type="number" inputmode="decimal" step="0.01" style="width:100px;font-size:18px;padding:8px">`;
+    f.querySelector('b').textContent = p.nombre; f.querySelector('.chico').textContent = p.categoria + (p.activo ? '' : ' · OCULTO');
+    const inp = f.querySelector('input'); inp.value = Number(p.precio_usd).toFixed(2);
+    inp.onchange = async () => { try { await rpc('guardar_producto', { p_pin: S.pin, p: { ...p, precio_usd: Number(inp.value) } }); toast('Precio guardado'); await cargarCatalogo(); } catch (e) { toast(msg(e)); } };
+    const oc = document.createElement('button'); oc.className = 'btn sec'; oc.style.cssText = 'padding:8px 10px;font-size:14px'; oc.textContent = p.activo ? 'Ocultar' : 'Mostrar';
+    oc.onclick = async () => { try { await rpc('guardar_producto', { p_pin: S.pin, p: { ...p, activo: !p.activo } }); await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
+    f.appendChild(oc); $('aProd').appendChild(f); });
+}
+$('aTasaGuardar').onclick = async () => { const v = Number($('aTasa').value); if (!(v > 0)) return toast('Escribe la tasa'); try { await rpc('guardar_tasa', { p_pin: S.pin, p_tasa: v, p_fuente: 'manual' }); toast('Tasa guardada'); $('aTasa').value = ''; await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
+$('aVAgregar').onclick = async () => { const n = $('aVNombre').value.trim(), p = $('aVPin').value.trim(); if (!n || !p) return toast('Falta nombre o clave'); try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { nombre: n, pin: p } }); $('aVNombre').value = ''; $('aVPin').value = ''; toast('Vendedor agregado'); cargarAdmin(); } catch (e) { toast(msg(e)); } };
+$('aPAgregar').onclick = async () => { const n = $('aPNombre').value.trim(), c = $('aPCat').value.trim(), pr = Number($('aPPrecio').value); if (!n || !c || !(pr >= 0)) return toast('Falta nombre, categoría o precio'); try { await rpc('guardar_producto', { p_pin: S.pin, p: { nombre: n, categoria: c, precio_usd: pr } }); $('aPNombre').value = ''; $('aPPrecio').value = ''; toast('Producto agregado'); await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
+function salir() { if (cola().length && !confirm('Hay ventas sin enviar en este teléfono. Si sales se pierden. ¿Salir igual?')) return; localStorage.clear(); location.reload(); }
+$('salir').onclick = salir;
+
+/* ---------- NAVEGACIÓN ---------- */
+const PANELES = { vender: 'pVender', cobrar: 'pCobrar', calc: 'pCalc', resumen: 'pResumen', admin: 'pAdmin' };
+function ver(v) {
+  Object.entries(PANELES).forEach(([k, id]) => $(id).classList.toggle('oculto', k !== v));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v || (v === 'cobrar' && b.dataset.v === 'vender')));
+  $('barra').classList.toggle('oculto', v !== 'vender');
+  if (v === 'resumen') { if (!$('rFecha').value) $('rFecha').value = hoyStr(); cargarResumen(); }
+  if (v === 'admin') cargarAdmin();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => ver(b.dataset.v));
+function pintarTodo() { pintarTasa(); pintarVender(); avisoCola(); }
+
+function iniciar() {
+  $('vEntrar').classList.add('oculto'); $('vApp').classList.remove('oculto');
+  $('hQuien').textContent = S.yo.nombre;
+  $('navAdmin').classList.toggle('oculto', !S.yo.es_admin);
+  pintarTodo(); cargarCatalogo(); enviarCola(); ver('vender');
+}
+if (S.pin && S.yo) iniciar();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
