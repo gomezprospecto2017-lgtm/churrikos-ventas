@@ -8,7 +8,7 @@
 <link rel="icon" href="icono.svg">
 <title>Churrikos · Ventas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@500;700;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@500;700;800&family=Nunito:wght@600;800;900&family=Lobster&display=swap" rel="stylesheet">
 <style>
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:var(--letra,system-ui),system-ui,sans-serif; background:var(--fondo); color:var(--texto); font-size:17px; }
@@ -77,13 +77,42 @@
   .temas { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .temas button { border:3px solid transparent; border-radius:12px; padding:10px 6px; font:inherit; font-size:13px; font-weight:800; color:#fff; }
   .temas button.on { border-color:#111; box-shadow:0 0 0 3px #fff inset; }
+  /* letrero tipo toldo (8C) */
+  .familia-logo { font-family:'Lobster',cursive; }
+  header .marca { font-family:'Lobster',cursive; font-weight:400; font-size:28px; line-height:1; text-shadow:2px 2px 0 rgba(0,0,0,.18); }
+  header .lema { font-size:12px; font-weight:700; color:var(--precio); margin-top:2px; }
+  header .izq { flex:1; }
+  /* ofertas */
+  .ofertas { display:grid; gap:8px; margin-bottom:12px; }
+  .banner { background:linear-gradient(120deg,#fcbf49,#f77f00); color:#3a0d0d; border-radius:var(--r); padding:10px 14px; display:flex; align-items:center; gap:12px; box-shadow:0 4px 12px rgba(247,127,0,.25); }
+  .banner .emo { font-size:30px; line-height:1; }
+  .banner b { display:block; font-size:16px; }
+  .banner small { font-size:13px; font-weight:600; opacity:.85; }
+  .banner.apagada { filter:grayscale(1); opacity:.55; }
+  /* categorías con foto */
+  .cats.fotos { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .cats.fotos button { background:none; padding:0; border-radius:0; color:var(--texto); font-size:12px; font-weight:800; text-align:center; }
+  .cats.fotos button img { width:60px; height:60px; border-radius:50%; object-fit:cover; display:block; margin:0 auto 4px; border:3px solid var(--tarj); box-shadow:0 2px 8px rgba(0,0,0,.18); }
+  .cats.fotos button.on img { border-color:var(--chipon); transform:scale(1.08); }
+  .cats.fotos button.on span { background:var(--chipon); color:var(--chipontx); border-radius:10px; padding:1px 6px; }
+  /* entrada */
+  .pin .hero { width:120px; height:120px; border-radius:50%; object-fit:cover; border:5px solid #fff; box-shadow:0 6px 20px rgba(0,0,0,.2); margin:0 auto 8px; display:block; }
+  .pin h1 { font-family:'Lobster',cursive; font-weight:400; font-size:38px; margin:4px 0 0; }
+  .pin .lema { color:var(--chipon); font-weight:800; margin-bottom:12px; }
+  .emojis { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .emojis button { font-size:24px; background:var(--tarj); border:2px solid transparent; border-radius:10px; padding:4px 8px; }
+  .emojis button.on { border-color:var(--chipon); }
+  .compartir { background:#e8fff1; color:#14532d; border:2px solid #25d366; border-radius:var(--r); padding:12px; margin-top:10px; }
+  .btn.wa { background:#25d366; color:#fff; width:100%; margin-top:8px; }
 </style>
 </head>
 <body>
 
 <!-- ENTRADA CON CLAVE -->
 <section id="vEntrar" class="pin">
-  <h1 style="color:var(--cafe);margin-bottom:4px">Churrikos W&amp;A</h1>
+  <img class="hero" src="fotos/glaseados_mixto_5.jpg" alt="">
+  <h1>Churrikos W&amp;A</h1>
+  <div class="lema">¡Demasiado ricos!</div>
   <div class="chico">Escribe tu clave</div>
   <div class="puntos" id="pinPuntos"></div>
   <div class="mal" id="pinError"></div>
@@ -93,7 +122,7 @@
 <!-- APP -->
 <div id="vApp" class="oculto">
   <header>
-    <div class="marca">Churrikos</div>
+    <div class="izq"><div class="marca">Churrikos W&amp;A</div><div class="lema">¡Demasiado ricos!</div></div>
     <div class="tasa"><div id="hTasa">Tasa: —</div><div id="hQuien" style="font-size:12px;opacity:.9"></div></div>
   </header>
   <div class="aviso" id="aviso"></div>
@@ -101,13 +130,15 @@
     <button data-v="vender" class="on">Vender</button>
     <button data-v="calc">Calculadora</button>
     <button data-v="resumen">Ventas</button>
+    <button data-v="ofertas" id="navOfertas" class="oculto">Ofertas</button>
     <button data-v="admin" id="navAdmin" class="oculto">Ajustes</button>
   </nav>
 
   <main>
     <!-- VENDER -->
     <section id="pVender">
-      <div class="cats" id="cats"></div>
+      <div class="ofertas" id="ofertasVer"></div>
+      <div class="cats fotos" id="cats"></div>
       <div class="prods" id="prods"></div>
       <div class="tarjeta" id="carrito" style="margin-top:14px"></div>
     </section>
@@ -162,6 +193,26 @@
       <div class="tarjeta" id="rLista"></div>
     </section>
 
+    <!-- OFERTAS (solo dueños) -->
+    <section id="pOfertas" class="oculto">
+      <div class="tarjeta">
+        <h3 style="margin-top:0">Nueva oferta</h3>
+        <p class="chico">Les aparece a todos los vendedores arriba de los productos.</p>
+        <label>Dibujo</label>
+        <div class="emojis" id="oEmojis"></div>
+        <label>Título (lo que se ve grande)</label>
+        <input id="oTitulo" maxlength="80" placeholder="Ej: Frappé grande a $2 hoy">
+        <label>Detalle (opcional)</label>
+        <input id="oDetalle" maxlength="160" placeholder="Ej: Solo hasta las 6 pm">
+        <button class="btn" id="oPublicar" style="width:100%;margin-top:12px">Publicar oferta</button>
+      </div>
+      <div class="tarjeta">
+        <h3 style="margin-top:0">Ofertas publicadas</h3>
+        <div id="oLista"></div>
+      </div>
+      <p class="chico">Ojo: el letrero avisa la oferta, pero el precio que cobra la app es el de cada producto. Si la oferta cambia un precio, cámbialo también en Ajustes → Productos.</p>
+    </section>
+
     <!-- AJUSTES (solo dueña) -->
     <section id="pAdmin" class="oculto">
       <div class="tarjeta">
@@ -182,6 +233,8 @@
         <input id="aVNombre" placeholder="Nombre">
         <input id="aVPin" type="number" inputmode="numeric" placeholder="Clave (4 a 6 números)" style="margin-top:8px">
         <button class="btn cafe" id="aVAgregar" style="margin-top:8px;width:100%">Agregar vendedor</button>
+        <div id="aCompartir"></div>
+        <button class="btn sec" id="aCompartirApp" style="margin-top:10px;width:100%">Compartir solo el enlace de la app</button>
       </div>
       <div class="tarjeta">
         <h3 style="margin-top:0">Productos y precios</h3>
@@ -230,7 +283,8 @@ const TEMAS = {
  7:{nombre:'Panadería kraft',modelo:'fila',letra:'Nunito',fondo:'#f3e9d8',texto:'#3d3020',cab:'#5b6b2f',cabtx:'#fdf6e3',tabsf:'#5b6b2f',tabtx:'#d9e0bf',tabon:'#f3e9d8',tabontx:'#5b6b2f',chip:'#e6d6b8',chiptx:'#5b4a2e',chipon:'#a0522d',chipontx:'#fff',tarj:'#fffaf0',tarjtx:'#3d3020',precio:'#a0522d',badge:'#5b6b2f',barra:'#3d3020',barratx:'#fdf6e3',boton:'#a0522d',botontx:'#fff',r:'10px',sombra:'0 2px 6px rgba(61,48,32,.12)',borde:'1px solid #e0cfae'},
  8:{nombre:'Rojo churrería',modelo:'g2 m-etq',letra:'Poppins',fondo:'#fff8e1',texto:'#3a0d0d',cab:'#d62828',cabtx:'#fff',tabsf:'#d62828',tabtx:'#ffd6d6',tabon:'#fcbf49',tabontx:'#3a0d0d',chip:'#fff',chiptx:'#d62828',chipon:'#d62828',chipontx:'#fff',tarj:'#fff',tarjtx:'#3a0d0d',precio:'#fcbf49',badge:'#d62828',barra:'#3a0d0d',barratx:'#fff',boton:'#fcbf49',botontx:'#3a0d0d',r:'16px',sombra:'0 4px 12px rgba(214,40,40,.18)',borde:'0'},
 };
-const TEMA_INICIAL = 1;
+TEMAS[9] = { ...TEMAS[8], nombre:'Rojo churrería con letrero', modelo:'g2', cab:'repeating-linear-gradient(90deg,#d62828 0 26px,#e63946 26px 52px)', tabsf:'#9d0208' };
+const TEMA_INICIAL = 9;
 function aplicarTema(n) {
   const th = TEMAS[n] || TEMAS[TEMA_INICIAL], r = document.documentElement;
   for (const [k, v] of Object.entries(th)) if (k !== 'nombre' && k !== 'modelo') r.style.setProperty('--' + k, k === 'letra' ? `'${v}'` : v);
@@ -325,7 +379,12 @@ setInterval(enviarCola, 60000);
 function categorias() { return [...new Set(CAT.productos.filter(p => p.activo).map(p => p.categoria))]; }
 function pintarVender() {
   const cats = categorias(); if (!S.cat || !cats.includes(S.cat)) S.cat = cats[0];
-  $('cats').innerHTML = ''; cats.forEach(c => { const b = document.createElement('button'); b.textContent = c; if (c === S.cat) b.className = 'on'; b.onclick = () => { S.cat = c; pintarVender(); }; $('cats').appendChild(b); });
+  $('cats').innerHTML = ''; cats.forEach(c => { const b = document.createElement('button'); if (c === S.cat) b.className = 'on';
+    const conFoto = CAT.productos.find(p => p.activo && p.categoria === c && p.foto);
+    b.innerHTML = (conFoto ? `<img alt="" src="fotos/${encodeURIComponent(conFoto.foto)}.jpg">` : '') + '<span></span>';
+    b.querySelector('span').textContent = c;
+    b.onclick = () => { S.cat = c; pintarVender(); }; $('cats').appendChild(b); });
+  pintarOfertas();
   $('prods').innerHTML = '';
   CAT.productos.filter(p => p.activo && p.categoria === S.cat).forEach(p => {
     const b = document.createElement('button'); b.className = 'prod';
@@ -473,7 +532,7 @@ async function cargarAdmin() {
       f.innerHTML = `<div class="n"><b></b><div class="chico">${v.es_admin ? 'Dueña' : 'Vendedor'} · ${v.activo ? 'activo' : 'DESACTIVADO'}</div></div>`;
       f.querySelector('b').textContent = v.nombre;
       const cl = document.createElement('button'); cl.className = 'btn sec'; cl.style.cssText = 'padding:8px 10px;font-size:14px'; cl.textContent = 'Cambiar clave';
-      cl.onclick = async () => { const p = prompt('Nueva clave para ' + v.nombre + ' (4 a 6 números):'); if (!p) return; try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { id: v.id, pin: p } }); toast('Clave cambiada'); if (v.id === S.yo.id) { S.pin = p; LS.set('pin', p); } } catch (e) { toast(msg(e)); } };
+      cl.onclick = async () => { const p = prompt('Nueva clave para ' + v.nombre + ' (4 a 6 números):'); if (!p) return; try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { id: v.id, pin: p } }); toast('Clave cambiada'); if (v.id === S.yo.id) { S.pin = p; LS.set('pin', p); } else mostrarCompartir(v.nombre, p); } catch (e) { toast(msg(e)); } };
       f.appendChild(cl);
       if (!v.es_admin) { const ac = document.createElement('button'); ac.className = 'btn sec'; ac.style.cssText = 'padding:8px 10px;font-size:14px'; ac.textContent = v.activo ? 'Desactivar' : 'Activar';
         ac.onclick = async () => { try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { id: v.id, activo: !v.activo } }); cargarAdmin(); } catch (e) { toast(msg(e)); } };
@@ -492,19 +551,59 @@ async function cargarAdmin() {
     f.appendChild(oc); $('aProd').appendChild(f); });
 }
 $('aTasaGuardar').onclick = async () => { const v = Number($('aTasa').value); if (!(v > 0)) return toast('Escribe la tasa'); try { await rpc('guardar_tasa', { p_pin: S.pin, p_tasa: v, p_fuente: 'manual' }); toast('Tasa guardada'); $('aTasa').value = ''; await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
-$('aVAgregar').onclick = async () => { const n = $('aVNombre').value.trim(), p = $('aVPin').value.trim(); if (!n || !p) return toast('Falta nombre o clave'); try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { nombre: n, pin: p } }); $('aVNombre').value = ''; $('aVPin').value = ''; toast('Vendedor agregado'); cargarAdmin(); } catch (e) { toast(msg(e)); } };
+$('aVAgregar').onclick = async () => { const n = $('aVNombre').value.trim(), p = $('aVPin').value.trim(); if (!n || !p) return toast('Falta nombre o clave'); try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { nombre: n, pin: p } }); $('aVNombre').value = ''; $('aVPin').value = ''; toast('Vendedor agregado'); await cargarAdmin(); mostrarCompartir(n, p); } catch (e) { toast(msg(e)); } };
 $('aPAgregar').onclick = async () => { const n = $('aPNombre').value.trim(), c = $('aPCat').value.trim(), pr = Number($('aPPrecio').value); if (!n || !c || !(pr >= 0)) return toast('Falta nombre, categoría o precio'); try { await rpc('guardar_producto', { p_pin: S.pin, p: { nombre: n, categoria: c, precio_usd: pr } }); $('aPNombre').value = ''; $('aPPrecio').value = ''; toast('Producto agregado'); await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
 function salir() { if (cola().length && !confirm('Hay ventas sin enviar en este teléfono. Si sales se pierden. ¿Salir igual?')) return; localStorage.clear(); location.reload(); }
 $('salir').onclick = salir;
 
+/* ---------- OFERTAS ---------- */
+function bannerHtml(o) { return `<div class="banner${o.activa ? '' : ' apagada'}"><div class="emo">${esc(o.emoji)}</div><div><b>${esc(o.titulo)}</b>${o.detalle ? `<small>${esc(o.detalle)}</small>` : ''}</div></div>`; }
+function pintarOfertas() { $('ofertasVer').innerHTML = (CAT.ofertas || []).filter(o => o.activa).map(bannerHtml).join(''); }
+const EMOJIS = ['🔥','🎉','⭐','🍩','🥟','🧋','💥','❤️','🆕','⏰'];
+let oEmoji = '🔥';
+function pintarPanelOfertas() {
+  $('oEmojis').innerHTML = '';
+  EMOJIS.forEach(e => { const b = document.createElement('button'); b.textContent = e; if (e === oEmoji) b.className = 'on'; b.onclick = () => { oEmoji = e; pintarPanelOfertas(); }; $('oEmojis').appendChild(b); });
+  const os = CAT.ofertas || []; $('oLista').innerHTML = os.length ? '' : '<p class="chico">No hay ofertas.</p>';
+  os.forEach(o => { const d = document.createElement('div'); d.style.marginBottom = '12px'; d.innerHTML = bannerHtml(o);
+    const fila = document.createElement('div'); fila.className = 'dos'; fila.style.marginTop = '6px';
+    const t = document.createElement('button'); t.className = 'btn sec'; t.style.cssText = 'padding:8px;font-size:15px'; t.textContent = o.activa ? 'Quitar (ocultar)' : 'Volver a mostrar';
+    t.onclick = async () => { try { await rpc('guardar_oferta', { p_pin: S.pin, p: { id: o.id, activa: !o.activa } }); await cargarCatalogo(); pintarPanelOfertas(); } catch (e) { toast(msg(e)); } };
+    const x = document.createElement('button'); x.className = 'btn rojo'; x.style.cssText = 'padding:8px;font-size:15px'; x.textContent = 'Borrar';
+    x.onclick = async () => { if (!confirm('¿Borrar esta oferta para siempre?')) return; try { await rpc('guardar_oferta', { p_pin: S.pin, p: { id: o.id, borrar: true } }); await cargarCatalogo(); pintarPanelOfertas(); } catch (e) { toast(msg(e)); } };
+    fila.append(t, x); d.appendChild(fila); $('oLista').appendChild(d); });
+}
+$('oPublicar').onclick = async () => {
+  const t = $('oTitulo').value.trim(); if (!t) return toast('Escribe el título de la oferta');
+  try { await rpc('guardar_oferta', { p_pin: S.pin, p: { titulo: t, detalle: $('oDetalle').value.trim(), emoji: oEmoji } }); $('oTitulo').value = ''; $('oDetalle').value = ''; toast('✓ Oferta publicada'); await cargarCatalogo(); pintarPanelOfertas(); }
+  catch (e) { toast(msg(e)); }
+};
+
+/* ---------- COMPARTIR ACCESO ---------- */
+const URL_APP = 'https://gomezprospecto2017-lgtm.github.io/churrikos-ventas/';
+function textoAcceso(nombre, pin) {
+  return `Hola ${nombre}, esta es la app de ventas de Churrikos W&A 🍩\n\n1) Abre este enlace en Chrome:\n${URL_APP}\n2) Toca los tres puntitos ⋮ de arriba a la derecha y luego «Agregar a pantalla principal».\n3) Abre el ícono Churrikos y escribe tu clave: *${pin}*\n\nNo le pases tu clave a nadie. Cada venta queda a tu nombre.`;
+}
+function abrirWhatsApp(texto) {
+  if (navigator.share) { navigator.share({ text: texto }).catch(() => {}); return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+}
+function mostrarCompartir(nombre, pin) {
+  const c = $('aCompartir'); c.innerHTML = `<div class="compartir"><b>✓ Listo. Ahora mándale el acceso a ${esc(nombre)}:</b><div class="chico" style="white-space:pre-wrap;margin-top:6px"></div><button class="btn wa">Enviar por WhatsApp</button></div>`;
+  c.querySelector('.chico').textContent = textoAcceso(nombre, pin);
+  c.querySelector('.wa').onclick = () => abrirWhatsApp(textoAcceso(nombre, pin));
+}
+$('aCompartirApp').onclick = () => abrirWhatsApp(`App de ventas de Churrikos W&A 🍩\nÁbrela en Chrome: ${URL_APP}\nTres puntitos ⋮ → «Agregar a pantalla principal».`);
+
 /* ---------- NAVEGACIÓN ---------- */
-const PANELES = { vender: 'pVender', cobrar: 'pCobrar', calc: 'pCalc', resumen: 'pResumen', admin: 'pAdmin' };
+const PANELES = { vender: 'pVender', cobrar: 'pCobrar', calc: 'pCalc', resumen: 'pResumen', ofertas: 'pOfertas', admin: 'pAdmin' };
 function ver(v) {
   Object.entries(PANELES).forEach(([k, id]) => $(id).classList.toggle('oculto', k !== v));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v || (v === 'cobrar' && b.dataset.v === 'vender')));
   $('barra').classList.toggle('oculto', v !== 'vender');
   if (v === 'resumen') { if (!$('rFecha').value) $('rFecha').value = hoyStr(); cargarResumen(); }
   if (v === 'admin') cargarAdmin();
+  if (v === 'ofertas') pintarPanelOfertas();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => ver(b.dataset.v));
 function pintarTodo() { pintarTasa(); pintarVender(); avisoCola(); }
@@ -513,9 +612,11 @@ function iniciar() {
   $('vEntrar').classList.add('oculto'); $('vApp').classList.remove('oculto');
   $('hQuien').textContent = S.yo.nombre;
   $('navAdmin').classList.toggle('oculto', !S.yo.es_admin);
+  $('navOfertas').classList.toggle('oculto', !S.yo.es_admin);
   pintarTodo(); cargarCatalogo(); enviarCola(); ver('vender');
 }
 if (S.pin && S.yo) iniciar();
+setInterval(() => { if (S.pin && navigator.onLine) cargarCatalogo(); }, 120000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
