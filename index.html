@@ -62,6 +62,7 @@
   .prod.sinstock > img, .prod.sinstock .t { filter:grayscale(1); opacity:.45; }
   .prod.sinstock .qd { background:#b91c1c; color:#fff; }
   .mas.lleno { opacity:.3; }
+  .racs { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; } .racs span { font-size:12px; font-weight:700; background:rgba(0,0,0,.06); border-radius:8px; padding:3px 7px; }
   .mas { width:42px; height:42px; border-radius:50%; border:2px solid var(--chipon); background:transparent; font-size:24px; font-weight:800; color:inherit; }
   label { display:block; font-weight:700; margin:12px 0 6px; }
   input, select { width:100%; font:inherit; font-size:21px; padding:12px; border:2px solid rgba(127,127,127,.35); border-radius:12px; background:#fff; color:#222; }
@@ -503,7 +504,7 @@ function pintarVender() {
     const p1 = enBs(p) ? fB(p.precio_bs) : fU(p.precio_usd), p2 = enBs(p) ? fU(unitUsd(p)) : fB(unitBs(p));
     b.innerHTML = `${n ? `<div class="cant">${n}</div>` : ''}${p.foto ? `<img loading="lazy" alt="" src="fotos/${encodeURIComponent(p.foto)}.jpg">` : ''}<div class="t"><b></b><div class="p1">${p1}</div><div class="p2">${p2}${p.par_bs ? ' · 2 × ' + fB(p.par_bs).replace(',00','') : ''}</div></div>`;
     b.querySelector('b').textContent = p.nombre;
-    const ex = exDe(p); if (ex) { const q = libre(ex), ok = q >= uniDe(p), d = document.createElement('div'); d.className = 'qd' + (q <= ex.alerta ? ' bajo' : ''); d.textContent = q <= 0 ? 'Agotado' : !ok ? 'No alcanza' : 'Quedan ' + fN(q); b.appendChild(d); if (!ok) b.classList.add('sinstock'); }
+    const ex = exDe(p); if (ex) { const q = libre(ex), ok = q >= uniDe(p), d = document.createElement('div'); d.className = 'qd' + (q <= ex.alerta ? ' bajo' : ''); const rac = Math.floor(q / uniDe(p) + 1e-9); d.textContent = q <= 0 ? 'Agotado' : !ok ? 'No alcanza' : 'Quedan ' + rac; if (ok && uniDe(p) !== 1) d.title = fN(q) + ' sueltos';  b.appendChild(d); if (!ok) b.classList.add('sinstock'); }
     b.onclick = () => agregar(p);
     if (n) { const q = document.createElement('span'); q.className = 'quitar'; q.setAttribute('role', 'button'); q.setAttribute('aria-label', 'Quitar uno'); q.textContent = '−';
       q.onclick = ev => { ev.stopPropagation(); quitarUno(p.id); }; b.appendChild(q); }
@@ -758,6 +759,13 @@ async function moverEx(e, tipo) {
   try { await rpc('mover_existencia', { p_pin: S.pin, p: { id: e.id, tipo, cantidad: c } }); toast(tipo === 'entrada' ? '✓ Sumado' : '✓ Conteo guardado'); await cargarCatalogo(); pintarExist(); }
   catch (er) { toast(msg(er)); }
 }
+function racionesHtml(e, q) {  // cuántas raciones salen de lo que queda, según cuántas lleva cada una
+  if (!e.controlada || q <= 0) return '';
+  const us = [...new Set(CAT.productos.filter(p => p.activo && p.existencia_id === e.id).map(uniDe))].filter(u => u > 1).sort((a, b) => a - b);
+  if (!us.length) return '';
+  return '<div class="chico" style="margin-top:6px">Con lo que queda salen:</div><div class="racs">' +
+    us.map(u => { const r = Math.floor(q / u + 1e-9), s = q - r * u; return `<span>de ${fN(u)} → <b>${r}</b>${s > 0.001 ? ` <small>(sobran ${fN(s)})</small>` : ''}</span>`; }).join('') + '</div>';
+}
 function pintarExist() {
   const adm = S.yo && S.yo.es_admin, xs = (CAT.existencias || []).filter(e => e.activo || adm);
   $('xLista').innerHTML = xs.length ? '' : '<p class="chico">Todavía no hay nada para controlar.</p>';
@@ -766,7 +774,7 @@ function pintarExist() {
     d.innerHTML = (e.foto ? `<img alt="" src="fotos/${encodeURIComponent(e.foto)}.jpg">` : `<div class="emo">${esc(e.emoji)}</div>`) +
       `<div class="t"><b></b><div class="num">${fN(q)}</div><div class="chico">quedan</div>` +
       `<div class="est ${bajo ? 'bajo' : 'ok'}">${!e.activo ? 'OCULTO' : !e.controlada ? '<span style="color:#888">Sin cargar todavía</span>' : q <= 0 ? '❌ Se acabó' : bajo ? '⚠️ Hay que reponer' : '✓ Hay suficiente'}</div>` +
-      `<div class="chico">Vendidos hoy: ${fN(e.vendidos_hoy)} · Aviso en ${e.alerta}</div></div>`;
+      `<div class="chico">Vendidos hoy: ${fN(e.vendidos_hoy)} · Aviso en ${e.alerta}</div>${racionesHtml(e, q)}</div>`;
     d.querySelector('b').textContent = e.nombre;
     if (adm) {
       const bs = document.createElement('div'); bs.className = 'btns';
