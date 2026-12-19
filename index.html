@@ -59,6 +59,9 @@
   .fila .borrar { width:42px; height:42px; border-radius:50%; border:2px solid #b91c1c; background:transparent; color:#b91c1c; font-size:19px; }
   .fila .mas.basura { border-color:#b91c1c; font-size:19px; }
   .tot .ver { font-size:12px; font-weight:800; text-decoration:underline; opacity:.85; margin-top:2px; }
+  .prod.sinstock > img, .prod.sinstock .t { filter:grayscale(1); opacity:.45; }
+  .prod.sinstock .qd { background:#b91c1c; color:#fff; }
+  .mas.lleno { opacity:.3; }
   .mas { width:42px; height:42px; border-radius:50%; border:2px solid var(--chipon); background:transparent; font-size:24px; font-weight:800; color:inherit; }
   label { display:block; font-weight:700; margin:12px 0 6px; }
   input, select { width:100%; font:inherit; font-size:21px; padding:12px; border:2px solid rgba(127,127,127,.35); border-radius:12px; background:#fff; color:#222; }
@@ -500,8 +503,8 @@ function pintarVender() {
     const p1 = enBs(p) ? fB(p.precio_bs) : fU(p.precio_usd), p2 = enBs(p) ? fU(unitUsd(p)) : fB(unitBs(p));
     b.innerHTML = `${n ? `<div class="cant">${n}</div>` : ''}${p.foto ? `<img loading="lazy" alt="" src="fotos/${encodeURIComponent(p.foto)}.jpg">` : ''}<div class="t"><b></b><div class="p1">${p1}</div><div class="p2">${p2}${p.par_bs ? ' · 2 × ' + fB(p.par_bs).replace(',00','') : ''}</div></div>`;
     b.querySelector('b').textContent = p.nombre;
-    const ex = exDe(p); if (ex) { const q = quedan(ex), d = document.createElement('div'); d.className = 'qd' + (q <= ex.alerta ? ' bajo' : ''); d.textContent = q <= 0 ? 'Agotado' : 'Quedan ' + fN(q); b.appendChild(d); }
-    b.onclick = () => { S.carrito[p.id] = (S.carrito[p.id] || 0) + 1; pintarVender(); };
+    const ex = exDe(p); if (ex) { const q = libre(ex), ok = q >= uniDe(p), d = document.createElement('div'); d.className = 'qd' + (q <= ex.alerta ? ' bajo' : ''); d.textContent = q <= 0 ? 'Agotado' : !ok ? 'No alcanza' : 'Quedan ' + fN(q); b.appendChild(d); if (!ok) b.classList.add('sinstock'); }
+    b.onclick = () => agregar(p);
     if (n) { const q = document.createElement('span'); q.className = 'quitar'; q.setAttribute('role', 'button'); q.setAttribute('aria-label', 'Quitar uno'); q.textContent = '−';
       q.onclick = ev => { ev.stopPropagation(); quitarUno(p.id); }; b.appendChild(q); }
     $('prods').appendChild(b);
@@ -536,7 +539,9 @@ function pintarCarrito() {
     f.querySelector('span').textContent = l.nombre;
     const [menos, mas, borrar] = f.querySelectorAll('button');
     menos.onclick = () => quitarUno(l.id);
-    mas.onclick = () => { S.carrito[l.id] = (S.carrito[l.id] || 0) + 1; pintarVender(); };
+    const pr = CAT.productos.find(x => x.id === l.id);
+    mas.onclick = () => agregar(pr);
+    if (pr && !puedeAgregar(pr)) mas.classList.add('lleno');
     borrar.onclick = () => { delete S.carrito[l.id]; pintarVender(); toast('Quitado: ' + l.nombre); };
     if (l.cant === 1) borrar.remove();
     c.appendChild(f);
@@ -551,7 +556,15 @@ function pintarCarrito() {
 }
 
 /* ---------- COBRAR ---------- */
+function faltaStock() {  // devuelve el primer problema del pedido contra las existencias, o null
+  for (const ex of (CAT.existencias || []).filter(e => e.activo && e.controlada)) {
+    const u = enCarrito(ex), q = quedan(ex);
+    if (u > q) return `de «${ex.nombre}» el pedido usa ${fN(u)} y solo quedan ${fN(Math.max(0, q))}`;
+  }
+  return null;
+}
 function abrirCobro() {
+  const f = faltaStock(); if (f) { alert('🚫 No se puede cobrar: ' + f + '.\n\nQuita productos del pedido o carga más en Existencias.'); return; }
   ver('cobrar');
   const cu = cuenta();
   $('cTotU').textContent = fU(cu.totalUsd); $('cTotB').textContent = fB(cu.totalBs);
@@ -724,6 +737,16 @@ function quedan(ex) {  // lo del servidor menos lo vendido en este teléfono que
   cola().forEach(v => (v.items || []).forEach(i => { const p = CAT.productos.find(x => x.id === i.id); if (p && p.existencia_id === ex.id) pend += i.cant * Number(p.unidades || 1); }));
   return Number(ex.quedan) - pend;
 }
+const uniDe = p => Number(p.unidades || 1);
+function enCarrito(ex) { let u = 0; Object.entries(S.carrito).forEach(([id, n]) => { const p = CAT.productos.find(x => x.id === id); if (p && p.existencia_id === ex.id) u += n * uniDe(p); }); return u; }
+const libre = ex => quedan(ex) - enCarrito(ex);   // lo que queda si se vende lo que ya está en el pedido
+function puedeAgregar(p) { const ex = exDe(p); return !ex || libre(ex) >= uniDe(p); }
+function avisoSinStock(p) {
+  const ex = exDe(p), l = Math.max(0, libre(ex));
+  if (navigator.vibrate) navigator.vibrate(200);
+  alert(`🚫 No se puede vender «${p.nombre}».\n\n${p.nombre} lleva ${fN(uniDe(p))} y de «${ex.nombre}» ${l ? 'solo quedan ' + fN(l) : 'no queda nada'}${enCarrito(ex) ? ' (contando lo que ya está en el pedido)' : ''}.\n\nCuando llegue más, un dueño lo carga en Existencias → «➕ Llegaron».`);
+}
+function agregar(p) { if (!puedeAgregar(p)) return avisoSinStock(p); S.carrito[p.id] = (S.carrito[p.id] || 0) + 1; pintarVender(); }
 function pintarStockAviso() {
   const bajos = (CAT.existencias || []).filter(e => e.activo && e.controlada && quedan(e) <= e.alerta);
   $('stockAviso').innerHTML = bajos.map(e => `<div class="stockav">${quedan(e) <= 0 ? '❌ Se acabó' : '⚠️ Quedan ' + fN(quedan(e))}: ${esc(e.nombre)}. Hay que reponer.</div>`).join('');
