@@ -155,6 +155,7 @@
   .rventa .mt { text-align:right; font-weight:800; font-size:18px; } .rventa .mt small { display:block; font-size:12px; font-weight:600; opacity:.7; }
   .rventa .an { margin-top:8px; font:inherit; font-size:13px; font-weight:800; color:#b91c1c; background:none; border:1.5px solid #b91c1c; border-radius:8px; padding:4px 10px; }
   .rventa.anulada { opacity:.5; } .rventa.anulada b { text-decoration:line-through; }
+  .btn.instalar { width:100%; margin-top:14px; background:#16a34a; color:#fff; }
 </style>
 </head>
 <body>
@@ -166,6 +167,7 @@
   <div class="puntos" id="pinPuntos"></div>
   <div class="mal" id="pinError"></div>
   <div class="teclado" id="teclado"></div>
+  <button class="btn instalar oculto" id="btnInstalar1">📲 Instalar la app en este teléfono</button>
 </section>
 
 <!-- APP -->
@@ -325,6 +327,7 @@
         <datalist id="listaCats"></datalist>
         <button class="btn cafe" id="aPAgregar" style="margin-top:8px;width:100%">Agregar producto</button>
       </div>
+      <button class="btn instalar oculto" id="btnInstalar2" style="width:100%;margin-bottom:10px">📲 Instalar la app en este teléfono</button>
       <button class="btn rojo" id="salir" style="width:100%">Cerrar sesión en este teléfono</button>
     </section>
   </main>
@@ -783,6 +786,15 @@ if (pinEnlace && pinEnlace !== S.pin && !cola().length) {
     .catch(e => { $('pinError').textContent = msg(e) + ' (el enlace no sirvió: escribe tu clave)'; if (S.pin && S.yo) iniciar(); });
 } else if (S.pin && S.yo) iniciar();
 setInterval(() => { if (S.pin && navigator.onLine) cargarCatalogo(); }, 120000);
+/* ---------- INSTALAR ---------- */
+let avisoInstalar = null;
+const yaInstalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; if (!yaInstalada()) ['btnInstalar1', 'btnInstalar2'].forEach(id => $(id).classList.remove('oculto')); });
+window.addEventListener('appinstalled', () => { avisoInstalar = null; ['btnInstalar1', 'btnInstalar2'].forEach(id => $(id).classList.add('oculto')); toast('✓ App instalada'); });
+['btnInstalar1', 'btnInstalar2'].forEach(id => $(id).onclick = async () => {
+  if (avisoInstalar) { avisoInstalar.prompt(); await avisoInstalar.userChoice; avisoInstalar = null; }
+  else alert('Toca los tres puntitos ⋮ de Chrome (arriba a la derecha) y luego «Instalar app» o «Agregar a pantalla principal».');
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
