@@ -122,6 +122,39 @@
   .pin .logo { width:min(300px, 82vw); display:block; margin:0 auto 6px; border-radius:26px; box-shadow:0 8px 24px rgba(0,0,0,.18); border:4px solid #fff; }
   header .marca { font-size:23px; white-space:nowrap; }
   header .mini { width:46px; height:46px; border-radius:50%; border:2px solid #fff; object-fit:cover; flex:none; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+  .rdias { display:grid; grid-template-columns:1fr 1fr 1.7fr; gap:8px; margin-bottom:12px; }
+  .rdias button { font:inherit; font-weight:800; font-size:17px; border:0; border-radius:var(--r); background:var(--tarj); color:var(--tarjtx); box-shadow:var(--sombra); padding:12px 0; }
+  .rdias button.on { background:var(--tabon); color:var(--tabontx); }
+  .rdias input { font-size:16px; padding:10px; border-radius:var(--r); min-width:0; }
+  .rtot { background:var(--cab); color:var(--cabtx); border-radius:var(--r); padding:16px; box-shadow:var(--sombra); text-align:center; margin-bottom:10px; }
+  .rtot .et { font-size:14px; font-weight:700; opacity:.9; }
+  .rtot .u { font-size:44px; font-weight:800; line-height:1.05; margin-top:2px; }
+  .rtot .b { font-size:20px; font-weight:700; opacity:.95; }
+  .rtot .n { display:inline-block; margin-top:8px; background:rgba(255,255,255,.22); border-radius:20px; padding:4px 12px; font-size:14px; font-weight:800; }
+  .rtiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  .rtile { background:var(--tarj); color:var(--tarjtx); border-radius:var(--r); padding:12px; box-shadow:var(--sombra); border:var(--borde); }
+  .rtile .ic { font-size:26px; }
+  .rtile .et { font-size:13px; font-weight:700; opacity:.75; margin:2px 0; }
+  .rtile .v { font-size:22px; font-weight:800; }
+  .rtile .det { font-size:12px; margin-top:6px; line-height:1.45; opacity:.85; }
+  .rsec { font-size:16px; font-weight:800; margin:16px 2px 8px; }
+  .rvend { display:flex; align-items:center; gap:10px; background:var(--tarj); color:var(--tarjtx); border-radius:var(--r); padding:10px 12px; margin-bottom:8px; box-shadow:var(--sombra); }
+  .rvend .av { width:38px; height:38px; border-radius:50%; background:var(--tabon); color:var(--tabontx); display:flex; align-items:center; justify-content:center; font-weight:800; flex:none; }
+  .rvend .nm { flex:1; font-weight:800; } .rvend .nm small { display:block; font-weight:600; opacity:.7; font-size:12px; }
+  .rvend .tt { text-align:right; font-weight:800; } .rvend .tt small { display:block; font-weight:600; opacity:.7; font-size:12px; }
+  .rprods { background:var(--tarj); color:var(--tarjtx); border-radius:var(--r); padding:6px 12px; box-shadow:var(--sombra); }
+  .rprod { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid rgba(0,0,0,.07); }
+  .rprod:last-child { border-bottom:0; }
+  .rprod .q { min-width:38px; text-align:center; background:var(--tabon); color:var(--tabontx); border-radius:20px; font-weight:800; padding:3px 6px; }
+  .rprod .nm { flex:1; font-size:15px; }
+  .rventa { display:flex; gap:12px; background:var(--tarj); color:var(--tarjtx); border-radius:var(--r); padding:12px; margin-bottom:8px; box-shadow:var(--sombra); align-items:flex-start; }
+  .rventa .hr { font-weight:800; font-size:17px; min-width:52px; line-height:1.1; } .rventa .hr small { display:block; font-size:11px; font-weight:700; opacity:.6; }
+  .rventa .dt { flex:1; min-width:0; } .rventa .dt b { display:block; font-size:15px; line-height:1.3; }
+  .rventa .pg { display:inline-block; margin-top:5px; font-size:13px; font-weight:700; background:rgba(0,0,0,.06); border-radius:8px; padding:3px 8px; }
+  .rventa .qn { font-size:12px; opacity:.7; margin-top:4px; }
+  .rventa .mt { text-align:right; font-weight:800; font-size:18px; } .rventa .mt small { display:block; font-size:12px; font-weight:600; opacity:.7; }
+  .rventa .an { margin-top:8px; font:inherit; font-size:13px; font-weight:800; color:#b91c1c; background:none; border:1.5px solid #b91c1c; border-radius:8px; padding:4px 10px; }
+  .rventa.anulada { opacity:.5; } .rventa.anulada b { text-decoration:line-through; }
 </style>
 </head>
 <body>
@@ -203,13 +236,15 @@
 
     <!-- RESUMEN -->
     <section id="pResumen" class="oculto">
-      <div class="dos" style="margin-bottom:10px">
-        <button class="btn sec" data-dia="0">Hoy</button>
-        <button class="btn sec" data-dia="1">Ayer</button>
-        <input id="rFecha" type="date" style="font-size:18px">
+      <div class="rdias">
+        <button data-dia="0">Hoy</button>
+        <button data-dia="1">Ayer</button>
+        <input id="rFecha" type="date">
       </div>
-      <div class="tarjeta" id="rTotales"></div>
-      <div class="tarjeta" id="rLista"></div>
+      <div id="rTotales"></div>
+      <div id="rVend"></div>
+      <div id="rProductos"></div>
+      <div id="rLista"></div>
     </section>
 
     <!-- EXISTENCIAS -->
@@ -374,7 +409,8 @@ function pintarPin() { $('pinPuntos').textContent = '•'.repeat(pinTxt.length);
 
 /* ---------- DATOS ---------- */
 async function cargarCatalogo() {
-  try { CAT = await rpc('catalogo', { p_pin: S.pin }); LS.set('catalogo', CAT); }
+  try { CAT = await rpc('catalogo', { p_pin: S.pin }); LS.set('catalogo', CAT);
+    if (CAT.yo) { S.yo = CAT.yo; LS.set('yo', S.yo); $('hQuien').textContent = S.yo.nombre; } }
   catch (e) { if (e.message === 'CLAVE_INCORRECTA') return salir(); }
   // respaldo: si la tasa guardada tiene más de 1 día, la busca directo y la comparte
   const vieja = !CAT.tasa || (Date.now() - new Date(CAT.tasa.creado_en).getTime()) > 26 * 3600e3;
@@ -532,25 +568,41 @@ $('calcBs').oninput = () => { const v = Number($('calcBs').value); $('calcUsd').
 function rango(fechaStr) { const d = new Date(fechaStr + 'T00:00:00'); const h = new Date(d); h.setDate(h.getDate() + 1); return [d.toISOString(), h.toISOString()]; }
 function hoyStr(menos = 0) { const d = new Date(); d.setDate(d.getDate() - menos); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 async function cargarResumen() {
-  const [desde, hasta] = rango($('rFecha').value || hoyStr());
-  $('rTotales').innerHTML = 'Cargando…'; $('rLista').innerHTML = '';
-  let r; try { r = await rpc('resumen', { p_pin: S.pin, p_desde: desde, p_hasta: hasta }); } catch (e) { $('rTotales').textContent = msg(e); return; }
-  const pend = cola().length ? `<p class="mal">${cola().length} venta(s) de este teléfono aún no se enviaron y no salen aquí.</p>` : '';
-  let tu = 0, tb = 0, ru = 0, rb = 0, n = 0;
-  let h = '<table><tr><th>Vendedor</th><th class="r">Ventas</th><th class="r">Total</th><th class="r">Caja $</th><th class="r">Bs recibidos</th></tr>';
-  r.por_vendedor.forEach(v => { tu += +v.total_usd; tb += +v.total_bs; ru += +v.recibido_usd; rb += +v.recibido_bs; n += v.ventas;
-    h += `<tr><td>${esc(v.nombre)}</td><td class="r">${v.ventas}</td><td class="r">${fU(v.total_usd)}<div class="chico">${fB(v.total_bs)}</div></td><td class="r">${fU(v.recibido_usd)}</td><td class="r">${fB(v.recibido_bs)}</td></tr>`; });
-  if (r.por_vendedor.length > 1) h += `<tr><th>Total</th><th class="r">${n}</th><th class="r">${fU(tu)}<div class="chico">${fB(tb)}</div></th><th class="r">${fU(ru)}</th><th class="r">${fB(rb)}</th></tr>`;
-  h += '</table>';
-  $('rTotales').innerHTML = pend + (r.por_vendedor.length ? h : '<p class="chico">No hay ventas este día.</p>') + '<p class="chico">«Caja $» = dólares en efectivo que deben estar en la caja (ya restado el vuelto). «Bs recibidos» = lo que entró en bolívares.</p>';
+  const f = $('rFecha').value || hoyStr(); $('rFecha').value = f;
+  document.querySelectorAll('[data-dia]').forEach(b => b.classList.toggle('on', hoyStr(+b.dataset.dia) === f));
+  const [desde, hasta] = rango(f);
+  ['rVend', 'rProductos', 'rLista'].forEach(id => $(id).innerHTML = '');
+  $('rTotales').innerHTML = '<div class="tarjeta chico">Cargando…</div>';
+  let r; try { r = await rpc('resumen', { p_pin: S.pin, p_desde: desde, p_hasta: hasta }); } catch (e) { $('rTotales').innerHTML = `<div class="tarjeta mal">${esc(msg(e))}</div>`; return; }
+  const vs = r.ventas.filter(v => !v.anulada);
+  const totU = vs.reduce((a, v) => a + +v.total_usd, 0), totB = vs.reduce((a, v) => a + +v.total_bs, 0);
+  const caja = vs.reduce((a, v) => a + +v.pago_usd - +v.vuelto_usd, 0);
+  const met = {}; vs.forEach(v => { const b = +v.pago_bs; if (b > 0) { const m = v.metodo_bs || 'Bolívares'; met[m] = (met[m] || 0) + b; } else if (b < 0) met['Vuelto dado en Bs'] = (met['Vuelto dado en Bs'] || 0) + b; });
+  const bsTot = Object.values(met).reduce((a, b) => a + b, 0);
+  const dia = f === hoyStr() ? 'hoy' : f === hoyStr(1) ? 'ayer' : 'el ' + new Date(f + 'T12:00:00').toLocaleDateString('es-VE', { day: 'numeric', month: 'long' });
+  const pend = cola().length ? `<div class="tarjeta mal" style="margin-bottom:10px">⏳ ${cola().length} venta(s) de este teléfono todavía no se enviaron y no salen aquí.</div>` : '';
+  $('rTotales').innerHTML = pend + `<div class="rtot"><div class="et">Vendido ${esc(dia)}</div><div class="u">${fU(totU)}</div><div class="b">${fB(totB)}</div><div class="n">🧾 ${vs.length} venta${vs.length === 1 ? '' : 's'}</div></div>
+    <div class="rtiles">
+      <div class="rtile"><div class="ic">💵</div><div class="et">Dólares en la caja</div><div class="v">${fU(caja)}</div><div class="det">Efectivo, ya restado el vuelto</div></div>
+      <div class="rtile"><div class="ic">📱</div><div class="et">Bolívares (neto)</div><div class="v">${fB(bsTot)}</div><div class="det">${Object.entries(met).sort((x, y) => y[1] - x[1]).map(([m, b]) => esc(m) + ': ' + fB(b)).join('<br>') || 'Nada en bolívares'}</div></div>
+    </div>`;
+  if (r.por_vendedor.length > 1 || (S.yo.es_admin && r.por_vendedor.length)) {
+    $('rVend').innerHTML = '<div class="rsec">Por vendedor</div>' + r.por_vendedor.map(v => `<div class="rvend"><div class="av">${esc((v.nombre || '?').trim()[0].toUpperCase())}</div><div class="nm">${esc(v.nombre)}<small>${v.ventas} venta${v.ventas == 1 ? '' : 's'} · caja ${fU(v.recibido_usd)}</small></div><div class="tt">${fU(v.total_usd)}<small>${fB(v.total_bs)}</small></div></div>`).join('');
+  }
+  const prods = {}; vs.forEach(v => v.items.forEach(i => { prods[i.nombre] = (prods[i.nombre] || 0) + i.cant; }));
+  const top = Object.entries(prods).sort((a, b) => b[1] - a[1]);
+  if (top.length) $('rProductos').innerHTML = '<div class="rsec">Lo que se vendió</div><div class="rprods">' + top.map(([n, q]) => `<div class="rprod"><div class="q">${q}</div><div class="nm">${esc(n)}</div></div>`).join('') + '</div>';
+  $('rLista').innerHTML = `<div class="rsec">Ventas ${esc(dia)} (${r.ventas.length})</div>` + (r.ventas.length ? '' : '<div class="tarjeta chico">No hay ventas este día.</div>');
   r.ventas.forEach(v => {
-    const d = document.createElement('div'); d.className = 'fila' + (v.anulada ? ' anulada' : '');
-    const det = v.items.map(i => i.cant + '× ' + i.nombre).join(', ');
-    const pago = [v.pago_usd > 0 ? fU(v.pago_usd) + ' efectivo' : '', v.pago_bs > 0 ? fB(v.pago_bs) + ' ' + (v.metodo_bs || '') : ''].filter(Boolean).join(' + ');
-    d.innerHTML = `<div class="n"><b>${new Date(v.hora).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' })}</b> · ${esc(v.vendedor)} · <b>${fU(v.total_usd)}</b><div class="chico">${esc(det)}</div><div class="chico">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}${v.anulada ? ' · ANULADA' : ''}</div></div>`;
-    if (S.yo.es_admin && !v.anulada) { const b = document.createElement('button'); b.className = 'btn sec'; b.style.padding = '8px 10px'; b.style.fontSize = '14px'; b.textContent = 'Anular';
-      b.onclick = async () => { if (!confirm('¿Anular esta venta? Ya no se sumará en el total.')) return; try { await rpc('anular_venta', { p_pin: S.pin, p_id: v.id }); cargarResumen(); } catch (e) { toast(msg(e)); } };
-      d.appendChild(b); }
+    const d = document.createElement('div'); d.className = 'rventa' + (v.anulada ? ' anulada' : '');
+    const [hh, ap] = new Date(v.hora).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }).split(/\s(.+)/);
+    const pago = [v.pago_usd > 0 ? '💵 ' + fU(v.pago_usd) + ' efectivo' : '', v.pago_bs > 0 ? '📱 ' + fB(v.pago_bs) + ' ' + (v.metodo_bs || '') : ''].filter(Boolean).join(' + ') + (v.pago_bs < 0 ? ' · vuelto ' + fB(-v.pago_bs) : '');
+    d.innerHTML = `<div class="hr">${esc(hh)}<small>${esc(ap || '')}</small></div>
+      <div class="dt">${v.items.map(i => `<b>${i.cant}× ${esc(i.nombre)}</b>`).join('')}<div class="pg">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}</div><div class="qn">👤 ${esc(v.vendedor)}${v.anulada ? ' · ANULADA' : ''}</div></div>
+      <div class="mt">${fU(v.total_usd)}<small>${fB(v.total_bs)}</small></div>`;
+    if (S.yo.es_admin && !v.anulada) { const b = document.createElement('button'); b.className = 'an'; b.textContent = 'Anular';
+      b.onclick = async () => { if (!confirm('¿Anular esta venta? Ya no se sumará en el total.')) return; try { await rpc('anular_venta', { p_pin: S.pin, p_id: v.id }); cargarResumen(); cargarCatalogo(); } catch (e) { toast(msg(e)); } };
+      d.querySelector('.mt').appendChild(document.createElement('br')); d.querySelector('.mt').appendChild(b); }
     $('rLista').appendChild(d);
   });
 }
@@ -573,7 +625,7 @@ async function cargarAdmin() {
     const vs = await rpc('vendedores_lista', { p_pin: S.pin });
     $('aVend').innerHTML = '';
     vs.forEach(v => { const f = document.createElement('div'); f.className = 'fila';
-      f.innerHTML = `<div class="n"><b></b><div class="chico">${v.es_admin ? 'Dueña' : 'Vendedor'} · ${v.activo ? 'activo' : 'DESACTIVADO'}</div></div>`;
+      f.innerHTML = `<div class="n"><b></b><div class="chico">${v.es_admin ? 'Dueño' : 'Vendedor'} · ${v.activo ? 'activo' : 'DESACTIVADO'}</div></div>`;
       f.querySelector('b').textContent = v.nombre;
       const cl = document.createElement('button'); cl.className = 'btn sec'; cl.style.cssText = 'padding:8px 10px;font-size:14px'; cl.textContent = 'Cambiar clave';
       cl.onclick = async () => { const p = (prompt('Nueva clave para ' + v.nombre + ' (4 a 6 números):') || '').trim(); if (!p) return; if (!claveOk(p)) return toast(MENSAJES.CLAVE_FORMATO); try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { id: v.id, pin: p } }); toast('Clave cambiada'); if (v.id === S.yo.id) { S.pin = p; LS.set('pin', p); } else mostrarCompartir(v.nombre, p); } catch (e) { toast(msg(e)); } };
