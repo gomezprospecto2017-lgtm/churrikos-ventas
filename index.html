@@ -7,61 +7,76 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icono.svg">
 <title>Churrikos · Ventas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@500;700;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-  :root { --cafe:#7a3e12; --crema:#fff7ec; --oro:#f2a93b; --verde:#1f8a4c; --rojo:#c0392b; --gris:#6b6b6b; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--crema); color:#222; font-size:18px; }
-  header { background:var(--cafe); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
-  header .marca { font-weight:800; font-size:20px; flex:1; }
-  header .tasa { font-size:14px; text-align:right; line-height:1.2; }
+  body { margin:0; font-family:var(--letra,system-ui),system-ui,sans-serif; background:var(--fondo); color:var(--texto); font-size:17px; }
+  header { background:var(--cab); color:var(--cabtx); padding:12px 14px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
+  header .marca { font-weight:800; font-size:22px; flex:1; }
+  header .tasa { font-size:13px; text-align:right; line-height:1.25; padding:6px 10px; border-radius:12px; background:rgba(255,255,255,.22); }
   .aviso { background:#ffe1a8; color:#5a3b00; padding:8px 14px; font-size:15px; display:none; }
   .aviso.on { display:block; }
-  nav { display:flex; background:#fff; border-bottom:2px solid #eedcc4; position:sticky; top:52px; z-index:4; }
-  nav button { flex:1; padding:12px 4px; border:0; background:none; font-size:16px; font-weight:700; color:var(--gris); }
-  nav button.on { color:var(--cafe); border-bottom:4px solid var(--oro); }
+  nav { display:flex; gap:6px; padding:10px 12px; background:var(--tabsf); position:sticky; top:58px; z-index:4; }
+  nav button { flex:1; padding:10px 2px; border:0; border-radius:var(--r); background:none; font:inherit; font-size:14px; font-weight:700; color:var(--tabtx); }
+  nav button.on { background:var(--tabon); color:var(--tabontx); }
   main { padding:12px; padding-bottom:150px; max-width:760px; margin:0 auto; }
   .oculto { display:none !important; }
-  .cats { display:flex; flex-wrap:wrap; gap:8px; padding-bottom:8px; }
-  .cats button { border:2px solid var(--cafe); background:#fff; color:var(--cafe); border-radius:22px; padding:8px 14px; font-size:17px; font-weight:700; white-space:nowrap; }
-  .cats button.on { background:var(--cafe); color:#fff; }
-  .prods { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:6px; }
-  .prod { background:#fff; border:2px solid #eedcc4; border-radius:14px; padding:12px; text-align:left; font-size:16px; min-height:96px; position:relative; }
-  .prod:active { background:#fdebd3; }
-  .prod b { display:block; font-size:16px; margin-bottom:6px; }
-  .prod .usd { font-size:20px; font-weight:800; color:var(--cafe); }
-  .prod .bs { font-size:14px; color:var(--gris); }
-  .prod .cant { position:absolute; top:-8px; right:-6px; background:var(--verde); color:#fff; border-radius:14px; min-width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-weight:800; }
-  .barra { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:3px solid var(--oro); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px; z-index:6; }
+  .cats { display:flex; flex-wrap:wrap; gap:8px; padding-bottom:10px; }
+  .cats button { border:0; background:var(--chip); color:var(--chiptx); border-radius:22px; padding:8px 15px; font:inherit; font-size:15px; font-weight:700; }
+  .cats button.on { background:var(--chipon); color:var(--chipontx); }
+  .prods { display:grid; gap:12px; grid-template-columns:1fr 1fr; }
+  .m-g3 .prods { grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .m-g1 .prods, .m-fila .prods { grid-template-columns:1fr; }
+  .prod { border:var(--borde); background:var(--tarj); color:var(--tarjtx); border-radius:var(--r); padding:0; text-align:left; font:inherit; overflow:hidden; position:relative; box-shadow:var(--sombra); }
+  .prod:active { transform:scale(.97); }
+  .prod img { width:100%; aspect-ratio:1; object-fit:cover; display:block; background:#f6dfe3; }
+  .m-g1 .prod img { aspect-ratio:16/10; }
+  .m-fila .prod { display:flex; align-items:center; }
+  .m-fila .prod img { width:92px; height:92px; flex:none; aspect-ratio:auto; }
+  .prod .t { padding:8px 10px 10px; flex:1; }
+  .prod b { display:block; font-size:14px; line-height:1.2; margin-bottom:4px; }
+  .prod .p1 { font-size:19px; font-weight:800; color:var(--precio); }
+  .prod .p2 { font-size:12px; opacity:.75; }
+  .m-g3 .prod b { font-size:12px; } .m-g3 .prod .p1 { font-size:15px; } .m-g3 .prod .p2 { font-size:10px; }
+  .m-etq .prod .t { position:absolute; left:0; right:0; bottom:0; background:linear-gradient(transparent,rgba(0,0,0,.8)); color:#fff; padding-top:28px; }
+  .prod .cant { position:absolute; top:8px; right:8px; background:var(--badge); color:#fff; border-radius:50%; min-width:30px; height:30px; display:flex; align-items:center; justify-content:center; font-weight:800; z-index:2; }
+  .barra { position:fixed; left:0; right:0; bottom:0; background:var(--barra); color:var(--barratx); padding:12px 14px calc(12px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:12px; z-index:6; box-shadow:0 -6px 20px rgba(0,0,0,.12); }
   .barra .tot { flex:1; }
-  .barra .tot .u { font-size:26px; font-weight:900; color:var(--cafe); }
-  .barra .tot .b { font-size:17px; color:#333; }
-  .btn { border:0; border-radius:14px; padding:14px 18px; font-size:19px; font-weight:800; background:var(--verde); color:#fff; }
-  .btn.sec { background:#eee; color:#333; }
-  .btn.rojo { background:var(--rojo); }
-  .btn.cafe { background:var(--cafe); }
+  .barra .tot .u { font-size:25px; font-weight:900; }
+  .barra .tot .b { font-size:15px; opacity:.85; }
+  .btn { border:0; border-radius:var(--r); padding:14px 18px; font:inherit; font-size:18px; font-weight:800; background:var(--boton); color:var(--botontx); }
+  .btn.sec { background:rgba(127,127,127,.15); color:inherit; }
+  .btn.rojo { background:#c0392b; color:#fff; }
+  .btn.cafe { background:var(--chipon); color:var(--chipontx); }
   .btn:disabled { opacity:.45; }
-  .tarjeta { background:#fff; border:2px solid #eedcc4; border-radius:14px; padding:14px; margin-bottom:12px; }
-  .fila { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #f0e4d4; }
+  .tarjeta { background:var(--tarj); color:var(--tarjtx); border:var(--borde); border-radius:var(--r); padding:14px; margin-bottom:12px; box-shadow:var(--sombra); }
+  .fila { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(127,127,127,.18); }
   .fila:last-child { border-bottom:0; }
   .fila .n { flex:1; }
-  .mas { width:42px; height:42px; border-radius:50%; border:2px solid var(--cafe); background:#fff; font-size:24px; font-weight:800; color:var(--cafe); }
+  .mas { width:42px; height:42px; border-radius:50%; border:2px solid var(--chipon); background:transparent; font-size:24px; font-weight:800; color:inherit; }
   label { display:block; font-weight:700; margin:12px 0 6px; }
-  input, select { width:100%; font-size:22px; padding:12px; border:2px solid #d9c3a5; border-radius:12px; background:#fff; }
-  .grande { font-size:30px; font-weight:900; color:var(--cafe); }
-  .ok { color:var(--verde); font-weight:800; }
-  .mal { color:var(--rojo); font-weight:800; }
+  input, select { width:100%; font:inherit; font-size:21px; padding:12px; border:2px solid rgba(127,127,127,.35); border-radius:12px; background:#fff; color:#222; }
+  .grande { font-size:30px; font-weight:900; color:var(--precio); }
+  .ok { color:#1f9d55; font-weight:800; }
+  .mal { color:#d63031; font-weight:800; }
+  .oferta { color:#1f9d55; font-weight:700; font-size:14px; }
   .pin { max-width:320px; margin:30px auto; text-align:center; }
+  .pin h1 { color:var(--precio); }
   .pin .puntos { font-size:40px; letter-spacing:14px; height:56px; }
   .teclado { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
-  .teclado button { font-size:30px; font-weight:800; padding:18px 0; border-radius:16px; border:2px solid #eedcc4; background:#fff; }
-  table { width:100%; border-collapse:collapse; font-size:16px; }
-  td, th { padding:8px 4px; border-bottom:1px solid #f0e4d4; text-align:left; }
+  .teclado button { font:inherit; font-size:30px; font-weight:800; padding:18px 0; border-radius:16px; border:0; background:var(--tarj); color:var(--tarjtx); box-shadow:var(--sombra); }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  td, th { padding:8px 4px; border-bottom:1px solid rgba(127,127,127,.18); text-align:left; }
   td.r, th.r { text-align:right; }
-  .chico { font-size:14px; color:var(--gris); }
+  .chico { font-size:14px; opacity:.75; }
   .dos { display:flex; gap:10px; }
   .dos > * { flex:1; }
   .anulada { text-decoration:line-through; opacity:.5; }
   .toast { position:fixed; left:50%; top:70px; transform:translateX(-50%); background:#222; color:#fff; padding:12px 20px; border-radius:12px; font-size:17px; z-index:20; display:none; }
+  .temas { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .temas button { border:3px solid transparent; border-radius:12px; padding:10px 6px; font:inherit; font-size:13px; font-weight:800; color:#fff; }
+  .temas button.on { border-color:#111; box-shadow:0 0 0 3px #fff inset; }
 </style>
 </head>
 <body>
@@ -79,7 +94,7 @@
 <div id="vApp" class="oculto">
   <header>
     <div class="marca">Churrikos</div>
-    <div class="tasa"><div id="hTasa">Tasa: —</div><div id="hQuien" class="chico" style="color:#f5dcc0"></div></div>
+    <div class="tasa"><div id="hTasa">Tasa: —</div><div id="hQuien" style="font-size:12px;opacity:.9"></div></div>
   </header>
   <div class="aviso" id="aviso"></div>
   <nav>
@@ -150,6 +165,11 @@
     <!-- AJUSTES (solo dueña) -->
     <section id="pAdmin" class="oculto">
       <div class="tarjeta">
+        <h3 style="margin-top:0">Diseño de la app</h3>
+        <p class="chico">Toca uno para verlo. Se guarda en este teléfono.</p>
+        <div class="temas" id="aTemas"></div>
+      </div>
+      <div class="tarjeta">
         <h3 style="margin-top:0">Tasa del dólar</h3>
         <p class="chico" id="aTasaInfo"></p>
         <label>Poner tasa a mano (solo si la automática falla)</label>
@@ -197,6 +217,27 @@ const LS = {
 };
 let S = { pin: LS.get('pin', null), yo: LS.get('yo', null), cat: null, carrito: {}, vueltoEn: 'usd' };
 let CAT = LS.get('catalogo', { productos: [], tasa: null });
+
+
+/* ---------- DISEÑOS (la dueña elige en Ajustes; se guarda en cada teléfono) ---------- */
+const TEMAS = {
+ 1:{nombre:'Pastel dulce',modelo:'g2',letra:'Fredoka',fondo:'#fff0f3',texto:'#4a2318',cab:'#ff6b8b',cabtx:'#fff',tabsf:'#ff6b8b',tabtx:'#ffe1e8',tabon:'#fff',tabontx:'#ff4f75',chip:'#fff',chiptx:'#c2416a',chipon:'#c2416a',chipontx:'#fff',tarj:'#fff',tarjtx:'#4a2318',precio:'#e8466d',badge:'#2bb673',barra:'#fff',barratx:'#4a2318',boton:'linear-gradient(135deg,#ff6b8b,#ff9a5a)',botontx:'#fff',r:'18px',sombra:'0 4px 14px rgba(255,107,139,.18)',borde:'0'},
+ 2:{nombre:'Feria de colores',modelo:'g2',letra:'Poppins',fondo:'#fffaf0',texto:'#222',cab:'linear-gradient(120deg,#ff7a00,#ff2e63 55%,#8a2be2)',cabtx:'#fff',tabsf:'#fffaf0',tabtx:'#777',tabon:'#222',tabontx:'#fff',chip:'#ffe0b3',chiptx:'#a35a00',chipon:'#ff2e63',chipontx:'#fff',tarj:'#6f3b1f',tarjtx:'#fff',precio:'#ffd166',badge:'#ff2e63',barra:'#222',barratx:'#fff',boton:'#2ecc71',botontx:'#fff',r:'16px',sombra:'none',borde:'3px solid #6f3b1f'},
+ 3:{nombre:'Chocolate y caramelo',modelo:'g2',letra:'Poppins',fondo:'#2a1610',texto:'#fff3e6',cab:'#2a1610',cabtx:'#f6b352',tabsf:'#2a1610',tabtx:'#b9937a',tabon:'#f6b352',tabontx:'#2a1610',chip:'#3d2218',chiptx:'#f6d7a7',chipon:'#f6b352',chipontx:'#2a1610',tarj:'#3d2218',tarjtx:'#fff3e6',precio:'#f6b352',badge:'#e07a2f',barra:'#1c0e0a',barratx:'#f6b352',boton:'#f6b352',botontx:'#2a1610',r:'18px',sombra:'none',borde:'0'},
+ 4:{nombre:'Menta y fresa',modelo:'fila',letra:'Nunito',fondo:'#effaf5',texto:'#17463a',cab:'#2ec4a6',cabtx:'#fff',tabsf:'#2ec4a6',tabtx:'#d6fff5',tabon:'#ff5d8f',tabontx:'#fff',chip:'#fff',chiptx:'#1f8f78',chipon:'#ff5d8f',chipontx:'#fff',tarj:'#fff',tarjtx:'#17463a',precio:'#ff3d7a',badge:'#ff5d8f',barra:'#17463a',barratx:'#fff',boton:'#ff5d8f',botontx:'#fff',r:'20px',sombra:'0 3px 10px rgba(46,196,166,.2)',borde:'0'},
+ 5:{nombre:'Mar Caribe',modelo:'g1',letra:'Poppins',fondo:'#e9fbff',texto:'#063b4c',cab:'linear-gradient(120deg,#00b4d8,#0077b6)',cabtx:'#fff',tabsf:'#e9fbff',tabtx:'#3a7a8c',tabon:'#ffc300',tabontx:'#063b4c',chip:'#fff',chiptx:'#0077b6',chipon:'#0077b6',chipontx:'#fff',tarj:'#fff',tarjtx:'#063b4c',precio:'#0077b6',badge:'#ff7b00',barra:'#063b4c',barratx:'#fff',boton:'#ffc300',botontx:'#063b4c',r:'22px',sombra:'0 6px 18px rgba(0,119,182,.18)',borde:'0'},
+ 6:{nombre:'Lila y mango',modelo:'g3',letra:'Fredoka',fondo:'#f6f0ff',texto:'#3b1c6b',cab:'#7b2cbf',cabtx:'#fff',tabsf:'#7b2cbf',tabtx:'#e3cdfc',tabon:'#ff9e00',tabontx:'#3b1c6b',chip:'#fff',chiptx:'#7b2cbf',chipon:'#ff9e00',chipontx:'#3b1c6b',tarj:'#fff',tarjtx:'#3b1c6b',precio:'#e85d04',badge:'#7b2cbf',barra:'#fff',barratx:'#3b1c6b',boton:'linear-gradient(135deg,#7b2cbf,#c77dff)',botontx:'#fff',r:'14px',sombra:'0 3px 10px rgba(123,44,191,.15)',borde:'0'},
+ 7:{nombre:'Panadería kraft',modelo:'fila',letra:'Nunito',fondo:'#f3e9d8',texto:'#3d3020',cab:'#5b6b2f',cabtx:'#fdf6e3',tabsf:'#5b6b2f',tabtx:'#d9e0bf',tabon:'#f3e9d8',tabontx:'#5b6b2f',chip:'#e6d6b8',chiptx:'#5b4a2e',chipon:'#a0522d',chipontx:'#fff',tarj:'#fffaf0',tarjtx:'#3d3020',precio:'#a0522d',badge:'#5b6b2f',barra:'#3d3020',barratx:'#fdf6e3',boton:'#a0522d',botontx:'#fff',r:'10px',sombra:'0 2px 6px rgba(61,48,32,.12)',borde:'1px solid #e0cfae'},
+ 8:{nombre:'Rojo churrería',modelo:'g2 m-etq',letra:'Poppins',fondo:'#fff8e1',texto:'#3a0d0d',cab:'#d62828',cabtx:'#fff',tabsf:'#d62828',tabtx:'#ffd6d6',tabon:'#fcbf49',tabontx:'#3a0d0d',chip:'#fff',chiptx:'#d62828',chipon:'#d62828',chipontx:'#fff',tarj:'#fff',tarjtx:'#3a0d0d',precio:'#fcbf49',badge:'#d62828',barra:'#3a0d0d',barratx:'#fff',boton:'#fcbf49',botontx:'#3a0d0d',r:'16px',sombra:'0 4px 12px rgba(214,40,40,.18)',borde:'0'},
+};
+const TEMA_INICIAL = 1;
+function aplicarTema(n) {
+  const th = TEMAS[n] || TEMAS[TEMA_INICIAL], r = document.documentElement;
+  for (const [k, v] of Object.entries(th)) if (k !== 'nombre' && k !== 'modelo') r.style.setProperty('--' + k, k === 'letra' ? `'${v}'` : v);
+  document.body.className = th.modelo.split(' ').map(m => m.startsWith('m-') ? m : 'm-' + m).join(' ');
+  const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.content = th.badge;
+}
+aplicarTema(LS.get('tema', TEMA_INICIAL));
 
 const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const fU = n => '$' + r2(n).toFixed(2);
@@ -289,22 +330,38 @@ function pintarVender() {
   CAT.productos.filter(p => p.activo && p.categoria === S.cat).forEach(p => {
     const b = document.createElement('button'); b.className = 'prod';
     const n = S.carrito[p.id] || 0;
-    b.innerHTML = `<b></b><div class="usd">${fU(p.precio_usd)}</div><div class="bs">${fB(p.precio_usd * tasa())}</div>${n ? `<div class="cant">${n}</div>` : ''}`;
+    const p1 = enBs(p) ? fB(p.precio_bs) : fU(p.precio_usd), p2 = enBs(p) ? fU(unitUsd(p)) : fB(unitBs(p));
+    b.innerHTML = `${n ? `<div class="cant">${n}</div>` : ''}${p.foto ? `<img loading="lazy" alt="" src="fotos/${encodeURIComponent(p.foto)}.jpg">` : ''}<div class="t"><b></b><div class="p1">${p1}</div><div class="p2">${p2}${p.par_bs ? ' · 2 × ' + fB(p.par_bs).replace(',00','') : ''}</div></div>`;
     b.querySelector('b').textContent = p.nombre;
     b.onclick = () => { S.carrito[p.id] = (S.carrito[p.id] || 0) + 1; pintarVender(); };
     $('prods').appendChild(b);
   });
   pintarCarrito();
 }
-function lineas() { return Object.entries(S.carrito).filter(([, n]) => n > 0).map(([id, n]) => { const p = CAT.productos.find(x => x.id === id); return p ? { id, nombre: p.nombre, precio_usd: Number(p.precio_usd), cant: n } : null; }).filter(Boolean); }
-function totalUsd() { return r2(lineas().reduce((s, l) => s + l.precio_usd * l.cant, 0)); }
+function lineas() { return Object.entries(S.carrito).filter(([, n]) => n > 0).map(([id, n]) => { const p = CAT.productos.find(x => x.id === id); return p ? { id, nombre: p.nombre, categoria: p.categoria, precio_usd: p.precio_usd == null ? null : Number(p.precio_usd), precio_bs: p.precio_bs == null ? null : Number(p.precio_bs), par_bs: p.par_bs == null ? null : Number(p.par_bs), cant: n } : null; }).filter(Boolean); }
+const enBs = p => p.precio_bs != null;   // precio fijo en bolívares (el $ cambia con la tasa)
+const unitBs = p => enBs(p) ? Number(p.precio_bs) : Number(p.precio_usd) * tasa();
+const unitUsd = p => enBs(p) ? Number(p.precio_bs) / tasa() : Number(p.precio_usd);
+function cuenta() {
+  const ls = lineas(), t = tasa(); let usd = 0, bsFijo = 0, ahorro = 0; const grupos = {};
+  ls.forEach(l => {
+    if (enBs(l)) {
+      if (l.par_bs) { const g = grupos[l.categoria] || (grupos[l.categoria] = { n: 0, unit: l.precio_bs, par: l.par_bs }); g.n += l.cant; }
+      else bsFijo += l.precio_bs * l.cant;
+    } else usd += l.precio_usd * l.cant;
+  });
+  Object.values(grupos).forEach(g => { const v = Math.floor(g.n / 2) * g.par + (g.n % 2) * g.unit; bsFijo += v; ahorro += g.n * g.unit - v; });
+  return { ls, totalUsd: t ? r2(usd + bsFijo / t) : 0, totalBs: r2(usd * t + bsFijo), ahorro };
+}
+function totalUsd() { return cuenta().totalUsd; }
+function totalBs() { return cuenta().totalBs; }
 function pintarCarrito() {
   const ls = lineas(), c = $('carrito');
   c.classList.toggle('oculto', !ls.length);
   c.innerHTML = '<div class="chico" style="margin-bottom:4px">Pedido</div>';
   ls.forEach(l => {
     const f = document.createElement('div'); f.className = 'fila';
-    f.innerHTML = `<button class="mas">−</button><div class="n"><b>${l.cant}</b> × <span></span><div class="chico">${fU(l.precio_usd * l.cant)} · ${fB(l.precio_usd * l.cant * tasa())}</div></div><button class="mas">+</button>`;
+    f.innerHTML = `<button class="mas">−</button><div class="n"><b>${l.cant}</b> × <span></span><div class="chico">${enBs(l) ? fB(l.precio_bs * l.cant) : fU(l.precio_usd * l.cant) + ' · ' + fB(unitBs(l) * l.cant)}</div></div><button class="mas">+</button>`;
     f.querySelector('span').textContent = l.nombre;
     const [menos, mas] = f.querySelectorAll('button');
     menos.onclick = () => { S.carrito[l.id]--; pintarVender(); };
@@ -312,25 +369,26 @@ function pintarCarrito() {
     c.appendChild(f);
   });
   if (ls.length) { const v = document.createElement('button'); v.className = 'btn sec'; v.style.marginTop = '8px'; v.textContent = 'Vaciar pedido'; v.onclick = () => { S.carrito = {}; pintarVender(); }; c.appendChild(v); }
-  const tu = totalUsd();
-  $('bTotU').textContent = fU(tu); $('bTotB').textContent = fB(tu * tasa());
-  $('bCobrar').disabled = !tu || !tasa();
+  const cu = cuenta();
+  if (cu.ahorro > 0) { const o = document.createElement('div'); o.className = 'oferta'; o.textContent = 'Oferta por par aplicada: −' + fB(cu.ahorro); c.insertBefore(o, c.lastChild); }
+  $('bTotU').textContent = fU(cu.totalUsd); $('bTotB').textContent = fB(cu.totalBs);
+  $('bCobrar').disabled = !cu.totalBs || !tasa();
 }
 
 /* ---------- COBRAR ---------- */
 function abrirCobro() {
   ver('cobrar');
-  const tu = totalUsd();
-  $('cTotU').textContent = fU(tu); $('cTotB').textContent = fB(tu * tasa());
+  const cu = cuenta();
+  $('cTotU').textContent = fU(cu.totalUsd); $('cTotB').textContent = fB(cu.totalBs);
   $('pagoUsd').value = ''; $('pagoBs').value = ''; S.vueltoEn = 'usd';
   calcCobro();
 }
 function calcCobro() {
-  const tu = totalUsd(), t = tasa();
-  const pu = Number($('pagoUsd').value) || 0, pb = Number($('pagoBs').value) || 0;
-  const difBs = r2(pu * t + pb - r2(tu * t)), dif = difBs / t;  // se cuenta en Bs para no arrastrar redondeos
+  const t = tasa(), tb = totalBs();
+  const pu = Number($('pagoUsd').value) || 0, pb0 = Number($('pagoBs').value) || 0;
+  const difBs = r2(pu * t + pb0 - tb), dif = difBs / t;  // se cuenta en Bs para no arrastrar redondeos
   const e = $('cEstado');
-  if (pu === 0 && pb === 0) e.innerHTML = '<span class="chico">Escribe lo que te dieron, o toca «Todo en $» / «Todo en Bs».</span>';
+  if (pu === 0 && pb0 === 0) e.innerHTML = '<span class="chico">Escribe lo que te dieron, o toca «Todo en $» / «Todo en Bs».</span>';
   else if (difBs <= -0.5) e.innerHTML = `<div class="mal">Falta: ${fB(-difBs)} · ${fU(-dif)}</div>`;
   else if (difBs >= 0.5) e.innerHTML = `<div class="ok">Vuelto: ${fU(dif)} · ${fB(difBs)}</div>`;
   else e.innerHTML = '<div class="ok">✓ Pago completo</div>';
@@ -340,23 +398,23 @@ function calcCobro() {
 }
 $('pagoUsd').oninput = calcCobro; $('pagoBs').oninput = calcCobro;
 $('todoUsd').onclick = () => { $('pagoUsd').value = totalUsd().toFixed(2); $('pagoBs').value = ''; calcCobro(); };
-$('todoBs').onclick = () => { $('pagoBs').value = r2(totalUsd() * tasa()).toFixed(2); $('pagoUsd').value = ''; calcCobro(); };
+$('todoBs').onclick = () => { $('pagoBs').value = totalBs().toFixed(2); $('pagoUsd').value = ''; calcCobro(); };
 document.querySelectorAll('[data-vu]').forEach(b => b.onclick = () => { S.vueltoEn = b.dataset.vu; calcCobro(); });
 $('cVolver').onclick = () => ver('vender');
 $('bCobrar').onclick = abrirCobro;
 $('cConfirmar').onclick = async () => {
-  const tu = totalUsd(), t = tasa();
+  const t = tasa(), cu = cuenta(), tu = cu.totalUsd, tb = cu.totalBs;
   let pu = Number($('pagoUsd').value) || 0, pb = Number($('pagoBs').value) || 0;
-  const difBs = r2(pu * t + pb - r2(tu * t));
+  const difBs = r2(pu * t + pb - tb);
   if (difBs <= -0.5) return;
   let vueltoUsd = 0;
   if (difBs >= 0.5) {
     if (S.vueltoEn === 'usd') vueltoUsd = r2(difBs / t);   // sale de la caja de dólares
     else pb = r2(pb - difBs);                               // sale de los bolívares: se guarda lo que quedó
   }
-  const venta = { id: uuid(), creado_en: new Date().toISOString(), tasa: t, total_usd: tu, total_bs: r2(tu * t),
+  const venta = { id: uuid(), creado_en: new Date().toISOString(), tasa: t, total_usd: tu, total_bs: tb,
     pago_usd: r2(pu), pago_bs: r2(pb), metodo_bs: pb > 0 ? $('metodoBs').value : null, vuelto_usd: r2(vueltoUsd),
-    items: lineas().map(l => ({ nombre: l.nombre, cant: l.cant, precio_usd: l.precio_usd })) };
+    items: cu.ls.map(l => ({ nombre: l.nombre, cant: l.cant, precio_usd: l.precio_usd, precio_bs: l.precio_bs })), oferta_bs: cu.ahorro };
   const q = cola(); q.push(venta); LS.set('cola', q);
   S.carrito = {}; ver('vender'); pintarVender();
   toast('✓ Venta guardada');
@@ -398,7 +456,15 @@ document.querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { $('rFec
 $('rFecha').onchange = cargarResumen;
 
 /* ---------- AJUSTES ---------- */
+function pintarTemas() {
+  const act = LS.get('tema', TEMA_INICIAL); $('aTemas').innerHTML = '';
+  Object.entries(TEMAS).forEach(([n, th]) => { const b = document.createElement('button'); b.textContent = n + '. ' + th.nombre;
+    b.style.background = th.cab; b.style.color = th.cabtx; if (+n === +act) b.className = 'on';
+    b.onclick = () => { LS.set('tema', +n); aplicarTema(+n); pintarTemas(); pintarVender(); };
+    $('aTemas').appendChild(b); });
+}
 async function cargarAdmin() {
+  pintarTemas();
   const t = CAT.tasa; $('aTasaInfo').textContent = t ? `Ahora: ${fB(t.bs_por_usd)} por dólar (${t.fuente}, ${new Date(t.creado_en).toLocaleString('es-VE')}). Se actualiza sola cada 20 minutos.` : '';
   try {
     const vs = await rpc('vendedores_lista', { p_pin: S.pin });
@@ -418,9 +484,9 @@ async function cargarAdmin() {
   $('aProd').innerHTML = '';
   CAT.productos.forEach(p => { const f = document.createElement('div'); f.className = 'fila';
     f.innerHTML = `<div class="n"><b></b><div class="chico"></div></div><input type="number" inputmode="decimal" step="0.01" style="width:100px;font-size:18px;padding:8px">`;
-    f.querySelector('b').textContent = p.nombre; f.querySelector('.chico').textContent = p.categoria + (p.activo ? '' : ' · OCULTO');
-    const inp = f.querySelector('input'); inp.value = Number(p.precio_usd).toFixed(2);
-    inp.onchange = async () => { try { await rpc('guardar_producto', { p_pin: S.pin, p: { ...p, precio_usd: Number(inp.value) } }); toast('Precio guardado'); await cargarCatalogo(); } catch (e) { toast(msg(e)); } };
+    f.querySelector('b').textContent = p.nombre; f.querySelector('.chico').textContent = p.categoria + (enBs(p) ? ' · precio en Bs' + (p.par_bs ? ' (2 × ' + p.par_bs + ')' : '') : ' · precio en $') + (p.activo ? '' : ' · OCULTO');
+    const inp = f.querySelector('input'); inp.value = enBs(p) ? Number(p.precio_bs).toFixed(2) : Number(p.precio_usd).toFixed(2); inp.title = enBs(p) ? 'Bs' : '$';
+    inp.onchange = async () => { try { await rpc('guardar_producto', { p_pin: S.pin, p: enBs(p) ? { ...p, precio_bs: Number(inp.value) } : { ...p, precio_usd: Number(inp.value) } }); toast('Precio guardado'); await cargarCatalogo(); } catch (e) { toast(msg(e)); } };
     const oc = document.createElement('button'); oc.className = 'btn sec'; oc.style.cssText = 'padding:8px 10px;font-size:14px'; oc.textContent = p.activo ? 'Ocultar' : 'Mostrar';
     oc.onclick = async () => { try { await rpc('guardar_producto', { p_pin: S.pin, p: { ...p, activo: !p.activo } }); await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
     f.appendChild(oc); $('aProd').appendChild(f); });
