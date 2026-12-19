@@ -1,5 +1,5 @@
 // Guarda la app en el teléfono para que abra aunque no haya internet.
-const CACHE = 'churrikos-v5';
+const CACHE = 'churrikos-v6';
 const ARCHIVOS = ['./', './index.html', './manifest.json', './icono.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
