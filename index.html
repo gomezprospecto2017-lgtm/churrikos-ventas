@@ -55,6 +55,10 @@
   .fila { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(127,127,127,.18); }
   .fila:last-child { border-bottom:0; }
   .fila .n { flex:1; }
+  .prod .quitar { position:absolute; top:6px; right:46px; width:34px; height:34px; border-radius:50%; background:#b91c1c; color:#fff; border:2px solid #fff; font-size:22px; font-weight:900; line-height:1; z-index:3; display:flex; align-items:center; justify-content:center; padding:0; }
+  .fila .borrar { width:42px; height:42px; border-radius:50%; border:2px solid #b91c1c; background:transparent; color:#b91c1c; font-size:19px; }
+  .fila .mas.basura { border-color:#b91c1c; font-size:19px; }
+  .tot .ver { font-size:12px; font-weight:800; text-decoration:underline; opacity:.85; margin-top:2px; }
   .mas { width:42px; height:42px; border-radius:50%; border:2px solid var(--chipon); background:transparent; font-size:24px; font-weight:800; color:inherit; }
   label { display:block; font-weight:700; margin:12px 0 6px; }
   input, select { width:100%; font:inherit; font-size:21px; padding:12px; border:2px solid rgba(127,127,127,.35); border-radius:12px; background:#fff; color:#222; }
@@ -350,7 +354,7 @@
   </main>
 
   <div class="barra" id="barra">
-    <div class="tot"><div class="u" id="bTotU">$0.00</div><div class="b" id="bTotB">Bs 0,00</div></div>
+    <div class="tot" id="bTot"><div class="u" id="bTotU">$0.00</div><div class="b" id="bTotB">Bs 0,00</div><div class="ver oculto" id="bVer"></div></div>
     <button class="btn" id="bCobrar" disabled>Cobrar</button>
   </div>
 </div>
@@ -404,7 +408,7 @@ async function rpc(fn, args = {}) {
   if (!res.ok) { const err = new Error((data && data.message) || ('Error ' + res.status)); err.servidor = true; throw err; }
   return data;
 }
-const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo la dueña puede hacer esto', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida', CLAVE_FORMATO: 'La clave debe ser de 4 a 6 números, sin letras ni espacios', CANTIDAD_INVALIDA: 'Cantidad inválida' };
+const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo la dueña puede hacer esto', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida', CLAVE_FORMATO: 'La clave debe ser de 4 a 6 números, sin letras ni espacios', CANTIDAD_INVALIDA: 'Cantidad inválida', NO_PUEDE_BORRAR: 'Solo puedes borrar tus ventas de los últimos 15 minutos. Pídele a un dueño que la borre.', NO_EXISTE: 'Esa venta no existe' };
 const msg = e => MENSAJES[e.message] || (e.servidor ? e.message : 'Sin conexión. Intenta de nuevo.');
 
 /* ---------- ENTRADA ---------- */
@@ -493,6 +497,8 @@ function pintarVender() {
     b.querySelector('b').textContent = p.nombre;
     const ex = exDe(p); if (ex) { const q = quedan(ex), d = document.createElement('div'); d.className = 'qd' + (q <= ex.alerta ? ' bajo' : ''); d.textContent = q <= 0 ? 'Agotado' : 'Quedan ' + fN(q); b.appendChild(d); }
     b.onclick = () => { S.carrito[p.id] = (S.carrito[p.id] || 0) + 1; pintarVender(); };
+    if (n) { const q = document.createElement('span'); q.className = 'quitar'; q.setAttribute('role', 'button'); q.setAttribute('aria-label', 'Quitar uno'); q.textContent = '−';
+      q.onclick = ev => { ev.stopPropagation(); quitarUno(p.id); }; b.appendChild(q); }
     $('prods').appendChild(b);
   });
   pintarCarrito();
@@ -514,20 +520,25 @@ function cuenta() {
 }
 function totalUsd() { return cuenta().totalUsd; }
 function totalBs() { return cuenta().totalBs; }
+function quitarUno(id) { S.carrito[id] = (S.carrito[id] || 0) - 1; if (S.carrito[id] <= 0) delete S.carrito[id]; pintarVender(); }
 function pintarCarrito() {
   const ls = lineas(), c = $('carrito');
   c.classList.toggle('oculto', !ls.length);
-  c.innerHTML = '<div class="chico" style="margin-bottom:4px">Pedido</div>';
+  c.innerHTML = '<div class="chico" style="margin-bottom:4px">Pedido — usa − y + para cambiar la cantidad, 🗑 para quitar</div>';
   ls.forEach(l => {
     const f = document.createElement('div'); f.className = 'fila';
-    f.innerHTML = `<button class="mas">−</button><div class="n"><b>${l.cant}</b> × <span></span><div class="chico">${enBs(l) ? fB(l.precio_bs * l.cant) : fU(l.precio_usd * l.cant) + ' · ' + fB(unitBs(l) * l.cant)}</div></div><button class="mas">+</button>`;
+    f.innerHTML = `<button class="mas${l.cant === 1 ? ' basura' : ''}" aria-label="Quitar uno">${l.cant === 1 ? '🗑' : '−'}</button><div class="n"><b>${l.cant}</b> × <span></span><div class="chico">${enBs(l) ? fB(l.precio_bs * l.cant) : fU(l.precio_usd * l.cant) + ' · ' + fB(unitBs(l) * l.cant)}</div></div><button class="mas" aria-label="Agregar uno">+</button><button class="borrar" aria-label="Quitar del pedido">🗑</button>`;
     f.querySelector('span').textContent = l.nombre;
-    const [menos, mas] = f.querySelectorAll('button');
-    menos.onclick = () => { S.carrito[l.id]--; pintarVender(); };
-    mas.onclick = () => { S.carrito[l.id]++; pintarVender(); };
+    const [menos, mas, borrar] = f.querySelectorAll('button');
+    menos.onclick = () => quitarUno(l.id);
+    mas.onclick = () => { S.carrito[l.id] = (S.carrito[l.id] || 0) + 1; pintarVender(); };
+    borrar.onclick = () => { delete S.carrito[l.id]; pintarVender(); toast('Quitado: ' + l.nombre); };
+    if (l.cant === 1) borrar.remove();
     c.appendChild(f);
   });
-  if (ls.length) { const v = document.createElement('button'); v.className = 'btn sec'; v.style.marginTop = '8px'; v.textContent = 'Vaciar pedido'; v.onclick = () => { S.carrito = {}; pintarVender(); }; c.appendChild(v); }
+  if (ls.length) { const v = document.createElement('button'); v.className = 'btn sec'; v.style.marginTop = '8px'; v.textContent = '🗑 Borrar todo el pedido'; v.onclick = () => { if (!confirm('¿Borrar todo el pedido?')) return; S.carrito = {}; pintarVender(); }; c.appendChild(v); }
+  const nu = ls.reduce((a, l) => a + l.cant, 0);
+  $('bVer').textContent = nu ? `${nu} en el pedido · ver ▾` : ''; $('bVer').classList.toggle('oculto', !nu);
   const cu = cuenta();
   if (cu.ahorro > 0) { const o = document.createElement('div'); o.className = 'oferta'; o.textContent = 'Oferta por par aplicada: −' + fB(cu.ahorro); c.insertBefore(o, c.lastChild); }
   $('bTotU').textContent = fU(cu.totalUsd); $('bTotB').textContent = fB(cu.totalBs);
@@ -561,6 +572,7 @@ $('todoBs').onclick = () => { $('pagoBs').value = totalBs().toFixed(2); $('pagoU
 document.querySelectorAll('[data-vu]').forEach(b => b.onclick = () => { S.vueltoEn = b.dataset.vu; calcCobro(); });
 $('cVolver').onclick = () => ver('vender');
 $('bCobrar').onclick = abrirCobro;
+$('bTot').onclick = () => { if (lineas().length) { ver('vender'); $('carrito').scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
 $('cConfirmar').onclick = async () => {
   const t = tasa(), cu = cuenta(), tu = cu.totalUsd, tb = cu.totalBs;
   let pu = Number($('pagoUsd').value) || 0, pb = Number($('pagoBs').value) || 0;
@@ -618,10 +630,13 @@ async function cargarResumen() {
     const [hh, ap] = new Date(v.hora).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }).split(/\s(.+)/);
     const pago = [v.pago_usd > 0 ? '💵 ' + fU(v.pago_usd) + ' efectivo' : '', v.pago_bs > 0 ? '📱 ' + fB(v.pago_bs) + ' ' + (v.metodo_bs || '') : ''].filter(Boolean).join(' + ') + (v.pago_bs < 0 ? ' · vuelto ' + fB(-v.pago_bs) : '');
     d.innerHTML = `<div class="hr">${esc(hh)}<small>${esc(ap || '')}</small></div>
-      <div class="dt">${v.items.map(i => `<b>${i.cant}× ${esc(i.nombre)}</b>`).join('')}<div class="pg">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}</div><div class="qn">👤 ${esc(v.vendedor)}${v.anulada ? ' · ANULADA' : ''}</div></div>
+      <div class="dt">${v.items.map(i => `<b>${i.cant}× ${esc(i.nombre)}</b>`).join('')}<div class="pg">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}</div><div class="qn">👤 ${esc(v.vendedor)}${v.anulada ? ' · BORRADA' + (v.anulada_por ? ' por ' + esc(v.anulada_por) : '') : ''}</div></div>
       <div class="mt">${fU(v.total_usd)}<small>${fB(v.total_bs)}</small></div>`;
-    if (S.yo.es_admin && !v.anulada) { const b = document.createElement('button'); b.className = 'an'; b.textContent = 'Anular';
-      b.onclick = async () => { if (!confirm('¿Anular esta venta? Ya no se sumará en el total.')) return; try { await rpc('anular_venta', { p_pin: S.pin, p_id: v.id }); cargarResumen(); cargarCatalogo(); } catch (e) { toast(msg(e)); } };
+    if (v.puede_borrar ?? (S.yo.es_admin && !v.anulada)) { const b = document.createElement('button'); b.className = 'an'; b.textContent = '🗑 Borrar';
+      b.onclick = async () => {
+        const det = v.items.map(i => i.cant + '× ' + i.nombre).join(', ');
+        if (!confirm(`¿Borrar esta venta?\n\n${det}\n${fU(v.total_usd)} · ${fB(v.total_bs)}\n\nYa no se sumará en el total y lo vendido vuelve a las existencias.`)) return;
+        try { await rpc('anular_venta', { p_pin: S.pin, p_id: v.id }); toast('Venta borrada'); cargarResumen(); cargarCatalogo(); } catch (e) { toast(msg(e)); } };
       d.querySelector('.mt').appendChild(document.createElement('br')); d.querySelector('.mt').appendChild(b); }
     $('rLista').appendChild(d);
   });
