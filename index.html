@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7a3e12">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icono.svg">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
 <title>Churrikos · Ventas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@500;700;800&family=Nunito:wght@600;800;900&family=Lobster&display=swap" rel="stylesheet">
@@ -118,14 +119,16 @@
   .exc .est.ok { color:#15803d; } .exc .est.bajo { color:#dc2626; }
   .exc .btns { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
   .exc .btns button { font:inherit; font-size:13px; font-weight:800; padding:9px 2px; border-radius:10px; border:0; background:var(--tabon); color:var(--tabontx); }
+  .pin .logo { width:min(300px, 82vw); display:block; margin:0 auto 6px; border-radius:26px; box-shadow:0 8px 24px rgba(0,0,0,.18); border:4px solid #fff; }
+  header .marca { font-size:23px; white-space:nowrap; }
+  header .mini { width:46px; height:46px; border-radius:50%; border:2px solid #fff; object-fit:cover; flex:none; box-shadow:0 2px 6px rgba(0,0,0,.25); }
 </style>
 </head>
 <body>
 
 <!-- ENTRADA CON CLAVE -->
 <section id="vEntrar" class="pin">
-  <img class="hero" src="fotos/glaseados_mixto_5.jpg" alt="">
-  <h1>Churrikos W&amp;A</h1>
+  <img class="logo" src="logo.png" alt="Churrikos W&amp;A">
   <div class="lema">¡Demasiado ricos!</div>
   <div class="chico">Escribe tu clave</div>
   <div class="puntos" id="pinPuntos"></div>
@@ -136,6 +139,7 @@
 <!-- APP -->
 <div id="vApp" class="oculto">
   <header>
+    <img class="mini" src="icono-192.png" alt="">
     <div class="izq"><div class="marca">Churrikos W&amp;A</div><div class="lema">¡Demasiado ricos!</div></div>
     <div class="tasa"><div id="hTasa">Tasa: —</div><div id="hQuien" style="font-size:12px;opacity:.9"></div></div>
   </header>
