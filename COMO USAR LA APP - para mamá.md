@@ -43,3 +43,26 @@ Las claves están en el archivo «CUENTAS Y CLAVES - Churrikos.txt» de esta car
 ## Pastelitos
 - Cada uno vale **Bs 1.300** y **cada 2 valen Bs 2.500**, aunque sean de sabores distintos. La app hace la cuenta sola.
 - Su precio fijo es en bolívares; los dólares cambian con la tasa del día.
+
+## Ofertas (solo las dueñas lo ven)
+1. Toca la pestaña **Ofertas** (arriba).
+2. Elige un dibujo, escribe el título (lo que se ve grande) y, si quieres, un detalle.
+3. Toca **Publicar oferta**. A los vendedores les aparece arriba de los productos en un ratito (máximo 2 minutos).
+4. Para quitarla: **Quitar (ocultar)**. Para que vuelva: **Volver a mostrar**. **Borrar** la elimina para siempre.
+   Ojo: el letrero NO cambia precios; el precio real se cambia en Ajustes.
+
+## Meter a un vendedor nuevo
+1. **Ajustes** → «Nuevo vendedor»: escribe su nombre y una clave de 4 números o más.
+2. Toca **Agregar vendedor**.
+3. Sale un cuadro verde: toca **Enviar por WhatsApp** y elige a la persona. Le llega el enlace, cómo instalarla y su clave.
+4. La persona abre el enlace en Chrome, la agrega a la pantalla principal, entra con su clave y ya puede vender.
+
+## Existencias (cuánto queda guardado)
+- Pestaña **Existencias**: cada cosa (churros, rellenos, mini churros, cada pastelito) dice cuántos quedan. Se descuenta sola con cada venta: un «Clásicos (4 uni)» resta 4 churros.
+- Cuando bajen mercancía: toca **➕ Llegaron** y escribe cuántos.
+- Si cuentas y no cuadra: toca **✏️ Conté** y escribe lo que hay de verdad.
+- **🔔 Aviso**: con cuántos quieres que avise. Cuando quede eso o menos, a todos les sale un letrero rojo «Hay que reponer».
+- Lo que nunca se ha cargado dice «Sin cargar todavía» y no avisa.
+
+## Si un vendedor no puede entrar
+La clave tiene que ser de 4 a 6 números. En Ajustes → Vendedores → **Cambiar clave**, ponle una nueva y mándale el mensaje por WhatsApp: el enlace ya lleva la clave y entra solo.

@@ -17,8 +17,8 @@
   header .tasa { font-size:13px; text-align:right; line-height:1.25; padding:6px 10px; border-radius:12px; background:rgba(255,255,255,.22); }
   .aviso { background:#ffe1a8; color:#5a3b00; padding:8px 14px; font-size:15px; display:none; }
   .aviso.on { display:block; }
-  nav { display:flex; gap:6px; padding:10px 12px; background:var(--tabsf); position:sticky; top:58px; z-index:4; }
-  nav button { flex:1; padding:10px 2px; border:0; border-radius:var(--r); background:none; font:inherit; font-size:14px; font-weight:700; color:var(--tabtx); }
+  nav { display:flex; gap:6px; padding:10px 12px; background:var(--tabsf); position:sticky; top:58px; z-index:4; overflow-x:auto; scrollbar-width:none; }
+  nav button { flex:1 0 auto; white-space:nowrap; padding:10px 8px; border:0; border-radius:var(--r); background:none; font:inherit; font-size:14px; font-weight:700; color:var(--tabtx); }
   nav button.on { background:var(--tabon); color:var(--tabontx); }
   main { padding:12px; padding-bottom:150px; max-width:760px; margin:0 auto; }
   .oculto { display:none !important; }
@@ -104,6 +104,20 @@
   .emojis button.on { border-color:var(--chipon); }
   .compartir { background:#e8fff1; color:#14532d; border:2px solid #25d366; border-radius:var(--r); padding:12px; margin-top:10px; }
   .btn.wa { background:#25d366; color:#fff; width:100%; margin-top:8px; }
+  .stockav { background:#b91c1c; color:#fff; border-radius:var(--r); padding:10px 12px; margin-bottom:10px; font-weight:700; font-size:15px; }
+  .prod .qd { position:absolute; left:6px; top:6px; background:rgba(0,0,0,.72); color:#fff; font-size:12px; font-weight:800; padding:3px 8px; border-radius:20px; z-index:2; }
+  .prod .qd.bajo { background:#dc2626; }
+  .exgrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .exc { background:var(--tarj); color:var(--tarjtx); border-radius:var(--r); box-shadow:var(--sombra); overflow:hidden; border:var(--borde); }
+  .exc.bajo { outline:3px solid #dc2626; }
+  .exc img { width:100%; aspect-ratio:16/10; object-fit:cover; display:block; }
+  .exc .emo { font-size:44px; text-align:center; padding:10px 0; }
+  .exc .t { padding:8px 10px 10px; }
+  .exc .num { font-size:38px; font-weight:800; line-height:1; }
+  .exc .est { font-size:13px; font-weight:800; margin-top:4px; }
+  .exc .est.ok { color:#15803d; } .exc .est.bajo { color:#dc2626; }
+  .exc .btns { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+  .exc .btns button { font:inherit; font-size:13px; font-weight:800; padding:9px 2px; border-radius:10px; border:0; background:var(--tabon); color:var(--tabontx); }
 </style>
 </head>
 <body>
@@ -128,8 +142,9 @@
   <div class="aviso" id="aviso"></div>
   <nav>
     <button data-v="vender" class="on">Vender</button>
-    <button data-v="calc">Calculadora</button>
+    <button data-v="calc">Calcular</button>
     <button data-v="resumen">Ventas</button>
+    <button data-v="exist">Existencias</button>
     <button data-v="ofertas" id="navOfertas" class="oculto">Ofertas</button>
     <button data-v="admin" id="navAdmin" class="oculto">Ajustes</button>
   </nav>
@@ -137,6 +152,7 @@
   <main>
     <!-- VENDER -->
     <section id="pVender">
+      <div id="stockAviso"></div>
       <div class="ofertas" id="ofertasVer"></div>
       <div class="cats fotos" id="cats"></div>
       <div class="prods" id="prods"></div>
@@ -191,6 +207,29 @@
       </div>
       <div class="tarjeta" id="rTotales"></div>
       <div class="tarjeta" id="rLista"></div>
+    </section>
+
+    <!-- EXISTENCIAS -->
+    <section id="pExist" class="oculto">
+      <p class="chico" style="margin-top:0">Lo que queda guardado. Se descuenta solo con cada venta.</p>
+      <div class="exgrid" id="xLista"></div>
+      <div id="xAdmin" class="oculto">
+        <div class="tarjeta" style="margin-top:14px">
+          <h3 style="margin-top:0">Últimos movimientos</h3>
+          <div id="xMovs"></div>
+        </div>
+        <div class="tarjeta">
+          <h3 style="margin-top:0">¿Qué descuenta cada producto?</h3>
+          <p class="chico">Ejemplo: «Clásicos (4 uni)» descuenta 4 de Churros. Cámbialo si no es así.</p>
+          <div id="xMapa"></div>
+        </div>
+        <div class="tarjeta">
+          <h3 style="margin-top:0">Agregar algo para controlar</h3>
+          <input id="xNombre" maxlength="60" placeholder="Ej: Vasos de frappé">
+          <input id="xAlerta" type="number" inputmode="numeric" placeholder="Avisar cuando queden… (ej. 10)" style="margin-top:8px">
+          <button class="btn cafe" id="xAgregar" style="margin-top:8px;width:100%">Agregar</button>
+        </div>
+      </div>
     </section>
 
     <!-- OFERTAS (solo dueños) -->
@@ -307,7 +346,7 @@ async function rpc(fn, args = {}) {
   if (!res.ok) { const err = new Error((data && data.message) || ('Error ' + res.status)); err.servidor = true; throw err; }
   return data;
 }
-const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo la dueña puede hacer esto', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida' };
+const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo la dueña puede hacer esto', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida', CLAVE_FORMATO: 'La clave debe ser de 4 a 6 números, sin letras ni espacios', CANTIDAD_INVALIDA: 'Cantidad inválida' };
 const msg = e => MENSAJES[e.message] || (e.servidor ? e.message : 'Sin conexión. Intenta de nuevo.');
 
 /* ---------- ENTRADA ---------- */
@@ -365,6 +404,7 @@ async function enviarCola() {
     }
     // se relee la cola por si entró una venta nueva mientras se enviaba
     LS.set('cola', cola().filter(v => !enviadas.has(v.id)));
+    if (enviadas.size) cargarCatalogo();
   } finally { enviarCola.ocupado = false; avisoCola(); }
 }
 function avisoCola() {
@@ -384,7 +424,7 @@ function pintarVender() {
     b.innerHTML = (conFoto ? `<img alt="" src="fotos/${encodeURIComponent(conFoto.foto)}.jpg">` : '') + '<span></span>';
     b.querySelector('span').textContent = c;
     b.onclick = () => { S.cat = c; pintarVender(); }; $('cats').appendChild(b); });
-  pintarOfertas();
+  pintarOfertas(); pintarStockAviso();
   $('prods').innerHTML = '';
   CAT.productos.filter(p => p.activo && p.categoria === S.cat).forEach(p => {
     const b = document.createElement('button'); b.className = 'prod';
@@ -392,6 +432,7 @@ function pintarVender() {
     const p1 = enBs(p) ? fB(p.precio_bs) : fU(p.precio_usd), p2 = enBs(p) ? fU(unitUsd(p)) : fB(unitBs(p));
     b.innerHTML = `${n ? `<div class="cant">${n}</div>` : ''}${p.foto ? `<img loading="lazy" alt="" src="fotos/${encodeURIComponent(p.foto)}.jpg">` : ''}<div class="t"><b></b><div class="p1">${p1}</div><div class="p2">${p2}${p.par_bs ? ' · 2 × ' + fB(p.par_bs).replace(',00','') : ''}</div></div>`;
     b.querySelector('b').textContent = p.nombre;
+    const ex = exDe(p); if (ex) { const q = quedan(ex), d = document.createElement('div'); d.className = 'qd' + (q <= ex.alerta ? ' bajo' : ''); d.textContent = q <= 0 ? 'Agotado' : 'Quedan ' + fN(q); b.appendChild(d); }
     b.onclick = () => { S.carrito[p.id] = (S.carrito[p.id] || 0) + 1; pintarVender(); };
     $('prods').appendChild(b);
   });
@@ -473,7 +514,7 @@ $('cConfirmar').onclick = async () => {
   }
   const venta = { id: uuid(), creado_en: new Date().toISOString(), tasa: t, total_usd: tu, total_bs: tb,
     pago_usd: r2(pu), pago_bs: r2(pb), metodo_bs: pb > 0 ? $('metodoBs').value : null, vuelto_usd: r2(vueltoUsd),
-    items: cu.ls.map(l => ({ nombre: l.nombre, cant: l.cant, precio_usd: l.precio_usd, precio_bs: l.precio_bs })), oferta_bs: cu.ahorro };
+    items: cu.ls.map(l => ({ id: l.id, nombre: l.nombre, cant: l.cant, precio_usd: l.precio_usd, precio_bs: l.precio_bs })), oferta_bs: cu.ahorro };
   const q = cola(); q.push(venta); LS.set('cola', q);
   S.carrito = {}; ver('vender'); pintarVender();
   toast('✓ Venta guardada');
@@ -532,7 +573,7 @@ async function cargarAdmin() {
       f.innerHTML = `<div class="n"><b></b><div class="chico">${v.es_admin ? 'Dueña' : 'Vendedor'} · ${v.activo ? 'activo' : 'DESACTIVADO'}</div></div>`;
       f.querySelector('b').textContent = v.nombre;
       const cl = document.createElement('button'); cl.className = 'btn sec'; cl.style.cssText = 'padding:8px 10px;font-size:14px'; cl.textContent = 'Cambiar clave';
-      cl.onclick = async () => { const p = prompt('Nueva clave para ' + v.nombre + ' (4 a 6 números):'); if (!p) return; try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { id: v.id, pin: p } }); toast('Clave cambiada'); if (v.id === S.yo.id) { S.pin = p; LS.set('pin', p); } else mostrarCompartir(v.nombre, p); } catch (e) { toast(msg(e)); } };
+      cl.onclick = async () => { const p = (prompt('Nueva clave para ' + v.nombre + ' (4 a 6 números):') || '').trim(); if (!p) return; if (!claveOk(p)) return toast(MENSAJES.CLAVE_FORMATO); try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { id: v.id, pin: p } }); toast('Clave cambiada'); if (v.id === S.yo.id) { S.pin = p; LS.set('pin', p); } else mostrarCompartir(v.nombre, p); } catch (e) { toast(msg(e)); } };
       f.appendChild(cl);
       if (!v.es_admin) { const ac = document.createElement('button'); ac.className = 'btn sec'; ac.style.cssText = 'padding:8px 10px;font-size:14px'; ac.textContent = v.activo ? 'Desactivar' : 'Activar';
         ac.onclick = async () => { try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { id: v.id, activo: !v.activo } }); cargarAdmin(); } catch (e) { toast(msg(e)); } };
@@ -551,7 +592,7 @@ async function cargarAdmin() {
     f.appendChild(oc); $('aProd').appendChild(f); });
 }
 $('aTasaGuardar').onclick = async () => { const v = Number($('aTasa').value); if (!(v > 0)) return toast('Escribe la tasa'); try { await rpc('guardar_tasa', { p_pin: S.pin, p_tasa: v, p_fuente: 'manual' }); toast('Tasa guardada'); $('aTasa').value = ''; await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
-$('aVAgregar').onclick = async () => { const n = $('aVNombre').value.trim(), p = $('aVPin').value.trim(); if (!n || !p) return toast('Falta nombre o clave'); try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { nombre: n, pin: p } }); $('aVNombre').value = ''; $('aVPin').value = ''; toast('Vendedor agregado'); await cargarAdmin(); mostrarCompartir(n, p); } catch (e) { toast(msg(e)); } };
+$('aVAgregar').onclick = async () => { const n = $('aVNombre').value.trim(), p = $('aVPin').value.trim(); if (!n || !p) return toast('Falta nombre o clave'); if (!claveOk(p)) return toast(MENSAJES.CLAVE_FORMATO); try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { nombre: n, pin: p } }); $('aVNombre').value = ''; $('aVPin').value = ''; toast('Vendedor agregado'); await cargarAdmin(); mostrarCompartir(n, p); } catch (e) { toast(msg(e)); } };
 $('aPAgregar').onclick = async () => { const n = $('aPNombre').value.trim(), c = $('aPCat').value.trim(), pr = Number($('aPPrecio').value); if (!n || !c || !(pr >= 0)) return toast('Falta nombre, categoría o precio'); try { await rpc('guardar_producto', { p_pin: S.pin, p: { nombre: n, categoria: c, precio_usd: pr } }); $('aPNombre').value = ''; $('aPPrecio').value = ''; toast('Producto agregado'); await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
 function salir() { if (cola().length && !confirm('Hay ventas sin enviar en este teléfono. Si sales se pierden. ¿Salir igual?')) return; localStorage.clear(); location.reload(); }
 $('salir').onclick = salir;
@@ -579,10 +620,74 @@ $('oPublicar').onclick = async () => {
   catch (e) { toast(msg(e)); }
 };
 
+/* ---------- EXISTENCIAS ---------- */
+const claveOk = p => /^\d{4,6}$/.test(p);
+const fN = n => Number(n).toLocaleString('es-VE', { maximumFractionDigits: 1 });
+function exDe(p) { return p.existencia_id ? (CAT.existencias || []).find(e => e.id === p.existencia_id && e.activo && e.controlada) : null; }
+function quedan(ex) {  // lo del servidor menos lo vendido en este teléfono que aún no se envió
+  let pend = 0;
+  cola().forEach(v => (v.items || []).forEach(i => { const p = CAT.productos.find(x => x.id === i.id); if (p && p.existencia_id === ex.id) pend += i.cant * Number(p.unidades || 1); }));
+  return Number(ex.quedan) - pend;
+}
+function pintarStockAviso() {
+  const bajos = (CAT.existencias || []).filter(e => e.activo && e.controlada && quedan(e) <= e.alerta);
+  $('stockAviso').innerHTML = bajos.map(e => `<div class="stockav">${quedan(e) <= 0 ? '❌ Se acabó' : '⚠️ Quedan ' + fN(quedan(e))}: ${esc(e.nombre)}. Hay que reponer.</div>`).join('');
+}
+async function moverEx(e, tipo) {
+  const t = prompt(tipo === 'entrada' ? `¿Cuántos llegaron de «${e.nombre}»?` : `¿Cuántos contaste de «${e.nombre}»? (lo que hay ahora mismo)`);
+  if (t == null || t.trim() === '') return;
+  const c = Number(t.replace(',', '.')); if (!(c >= 0)) return toast('Escribe solo el número');
+  try { await rpc('mover_existencia', { p_pin: S.pin, p: { id: e.id, tipo, cantidad: c } }); toast(tipo === 'entrada' ? '✓ Sumado' : '✓ Conteo guardado'); await cargarCatalogo(); pintarExist(); }
+  catch (er) { toast(msg(er)); }
+}
+function pintarExist() {
+  const adm = S.yo && S.yo.es_admin, xs = (CAT.existencias || []).filter(e => e.activo || adm);
+  $('xLista').innerHTML = xs.length ? '' : '<p class="chico">Todavía no hay nada para controlar.</p>';
+  xs.forEach(e => {
+    const q = quedan(e), bajo = e.controlada && q <= e.alerta, d = document.createElement('div'); d.className = 'exc' + (bajo && e.activo ? ' bajo' : '');
+    d.innerHTML = (e.foto ? `<img alt="" src="fotos/${encodeURIComponent(e.foto)}.jpg">` : `<div class="emo">${esc(e.emoji)}</div>`) +
+      `<div class="t"><b></b><div class="num">${fN(q)}</div><div class="chico">quedan</div>` +
+      `<div class="est ${bajo ? 'bajo' : 'ok'}">${!e.activo ? 'OCULTO' : !e.controlada ? '<span style="color:#888">Sin cargar todavía</span>' : q <= 0 ? '❌ Se acabó' : bajo ? '⚠️ Hay que reponer' : '✓ Hay suficiente'}</div>` +
+      `<div class="chico">Vendidos hoy: ${fN(e.vendidos_hoy)} · Aviso en ${e.alerta}</div></div>`;
+    d.querySelector('b').textContent = e.nombre;
+    if (adm) {
+      const bs = document.createElement('div'); bs.className = 'btns';
+      const mk = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = fn; bs.appendChild(b); };
+      mk('➕ Llegaron', () => moverEx(e, 'entrada'));
+      mk('✏️ Conté', () => moverEx(e, 'conteo'));
+      mk('🔔 Aviso', async () => { const t = prompt(`¿Avisar cuando queden cuántos de «${e.nombre}»?`, e.alerta); if (t == null) return; const n = parseInt(t, 10); if (!(n >= 0)) return toast('Escribe solo el número'); try { await rpc('guardar_existencia', { p_pin: S.pin, p: { id: e.id, alerta: n } }); await cargarCatalogo(); pintarExist(); } catch (er) { toast(msg(er)); } });
+      mk(e.activo ? '🙈 Ocultar' : '👁 Mostrar', async () => { try { await rpc('guardar_existencia', { p_pin: S.pin, p: { id: e.id, activo: !e.activo } }); await cargarCatalogo(); pintarExist(); } catch (er) { toast(msg(er)); } });
+      d.querySelector('.t').appendChild(bs);
+    }
+    $('xLista').appendChild(d);
+  });
+  $('xAdmin').classList.toggle('oculto', !adm);
+  if (!adm) return;
+  const ms = CAT.movimientos || [];
+  $('xMovs').innerHTML = ms.length ? ms.map(m => `<div class="fila"><div class="n"><b>${m.tipo === 'entrada' ? '➕ Llegaron ' + fN(m.cantidad) : '✏️ Conteo: ' + fN(m.contado) + ' (' + (m.cantidad >= 0 ? '+' : '') + fN(m.cantidad) + ')'}</b> · ${esc(m.existencia)}<div class="chico">${esc(m.quien || '')} · ${new Date(m.fecha).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div></div></div>`).join('') : '<p class="chico">Todavía no hay movimientos.</p>';
+  $('xMapa').innerHTML = '';
+  CAT.productos.forEach(p => {
+    const f = document.createElement('div'); f.className = 'fila';
+    f.innerHTML = `<div class="n"><b></b></div><select style="max-width:150px;font-size:14px;padding:6px"></select><input type="number" inputmode="decimal" min="0.1" step="0.1" style="width:64px;font-size:16px;padding:6px">`;
+    f.querySelector('b').textContent = p.nombre;
+    const sel = f.querySelector('select'), inp = f.querySelector('input');
+    sel.innerHTML = '<option value="">— no descuenta —</option>' + (CAT.existencias || []).map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('');
+    sel.value = p.existencia_id || ''; inp.value = p.unidades || 1; inp.disabled = !sel.value;
+    const guardar = async () => { const u = Number(inp.value); if (!(u > 0)) return toast('Escribe cuántos descuenta'); try { await rpc('asignar_existencia', { p_pin: S.pin, p_producto: p.id, p_existencia: sel.value || null, p_unidades: u }); toast('Guardado'); await cargarCatalogo(); } catch (er) { toast(msg(er)); } };
+    sel.onchange = () => { inp.disabled = !sel.value; guardar(); }; inp.onchange = guardar;
+    $('xMapa').appendChild(f);
+  });
+}
+$('xAgregar').onclick = async () => {
+  const n = $('xNombre').value.trim(), a = parseInt($('xAlerta').value, 10); if (!n) return toast('Escribe el nombre');
+  try { await rpc('guardar_existencia', { p_pin: S.pin, p: { nombre: n, alerta: a >= 0 ? a : 10 } }); $('xNombre').value = ''; $('xAlerta').value = ''; toast('✓ Agregado'); await cargarCatalogo(); pintarExist(); }
+  catch (er) { toast(msg(er)); }
+};
+
 /* ---------- COMPARTIR ACCESO ---------- */
 const URL_APP = 'https://gomezprospecto2017-lgtm.github.io/churrikos-ventas/';
 function textoAcceso(nombre, pin) {
-  return `Hola ${nombre}, esta es la app de ventas de Churrikos W&A 🍩\n\n1) Abre este enlace en Chrome:\n${URL_APP}\n2) Toca los tres puntitos ⋮ de arriba a la derecha y luego «Agregar a pantalla principal».\n3) Abre el ícono Churrikos y escribe tu clave: *${pin}*\n\nNo le pases tu clave a nadie. Cada venta queda a tu nombre.`;
+  return `Hola ${nombre}, esta es la app de ventas de Churrikos W&A 🍩\n\n1) Toca este enlace (entra solo, ya lleva tu clave):\n${URL_APP}#c=${pin}\n2) Ya adentro, toca los tres puntitos ⋮ de arriba a la derecha y luego «Agregar a pantalla principal».\n3) Si algún día te pide clave, es: *${pin}*\n\nEste mensaje es solo para ti: no lo reenvíes. Cada venta queda a tu nombre.`;
 }
 function abrirWhatsApp(texto) {
   if (navigator.share) { navigator.share({ text: texto }).catch(() => {}); return; }
@@ -596,7 +701,7 @@ function mostrarCompartir(nombre, pin) {
 $('aCompartirApp').onclick = () => abrirWhatsApp(`App de ventas de Churrikos W&A 🍩\nÁbrela en Chrome: ${URL_APP}\nTres puntitos ⋮ → «Agregar a pantalla principal».`);
 
 /* ---------- NAVEGACIÓN ---------- */
-const PANELES = { vender: 'pVender', cobrar: 'pCobrar', calc: 'pCalc', resumen: 'pResumen', ofertas: 'pOfertas', admin: 'pAdmin' };
+const PANELES = { vender: 'pVender', cobrar: 'pCobrar', calc: 'pCalc', resumen: 'pResumen', exist: 'pExist', ofertas: 'pOfertas', admin: 'pAdmin' };
 function ver(v) {
   Object.entries(PANELES).forEach(([k, id]) => $(id).classList.toggle('oculto', k !== v));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v || (v === 'cobrar' && b.dataset.v === 'vender')));
@@ -604,9 +709,10 @@ function ver(v) {
   if (v === 'resumen') { if (!$('rFecha').value) $('rFecha').value = hoyStr(); cargarResumen(); }
   if (v === 'admin') cargarAdmin();
   if (v === 'ofertas') pintarPanelOfertas();
+  if (v === 'exist') pintarExist();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => ver(b.dataset.v));
-function pintarTodo() { pintarTasa(); pintarVender(); avisoCola(); }
+function pintarTodo() { pintarTasa(); pintarVender(); avisoCola(); if (!$('pExist').classList.contains('oculto')) pintarExist(); }
 
 function iniciar() {
   $('vEntrar').classList.add('oculto'); $('vApp').classList.remove('oculto');
@@ -615,7 +721,12 @@ function iniciar() {
   $('navOfertas').classList.toggle('oculto', !S.yo.es_admin);
   pintarTodo(); cargarCatalogo(); enviarCola(); ver('vender');
 }
-if (S.pin && S.yo) iniciar();
+const pinEnlace = (location.hash.match(/^#c=(\d{4,6})$/) || [])[1];
+if (pinEnlace) history.replaceState(null, '', location.pathname + location.search);
+if (pinEnlace && pinEnlace !== S.pin && !cola().length) {
+  rpc('entrar', { p_pin: pinEnlace }).then(yo => { S.pin = pinEnlace; S.yo = yo; LS.set('pin', pinEnlace); LS.set('yo', yo); iniciar(); })
+    .catch(e => { $('pinError').textContent = msg(e) + ' (el enlace no sirvió: escribe tu clave)'; if (S.pin && S.yo) iniciar(); });
+} else if (S.pin && S.yo) iniciar();
 setInterval(() => { if (S.pin && navigator.onLine) cargarCatalogo(); }, 120000);
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
