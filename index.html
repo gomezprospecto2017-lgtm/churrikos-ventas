@@ -63,6 +63,41 @@
   .prod.sinstock .qd { background:#b91c1c; color:#fff; }
   .mas.lleno { opacity:.3; }
   .racs { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; } .racs span { font-size:12px; font-weight:700; background:rgba(0,0,0,.06); border-radius:8px; padding:3px 7px; }
+  .hoja { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:50; display:flex; align-items:flex-end; justify-content:center; }
+  .hoja.oculto { display:none; }
+  .hcaja { background:var(--fondo, #fff7ee); color:var(--texto, #2b1a12); width:100%; max-width:560px; max-height:92vh; overflow:auto; border-radius:22px 22px 0 0; padding:16px 16px 28px; position:relative; box-shadow:0 -6px 30px rgba(0,0,0,.25); }
+  .hcaja h2 { margin:0 40px 10px 0; font-size:21px; line-height:1.2; }
+  .hcerrar { position:absolute; top:10px; right:10px; width:38px; height:38px; border-radius:50%; border:0; background:rgba(127,127,127,.18); font-size:18px; font-weight:800; color:inherit; }
+  .hsec { background:var(--tarj); color:var(--tarjtx); border-radius:14px; padding:12px; margin-top:10px; box-shadow:var(--sombra); }
+  .hsec > .et { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; opacity:.6; margin-bottom:6px; }
+  .fotoprev { width:100%; aspect-ratio:16/10; border-radius:14px; object-fit:cover; background:rgba(127,127,127,.12); display:flex; align-items:center; justify-content:center; font-size:64px; overflow:hidden; }
+  .fotoprev img { width:100%; height:100%; object-fit:cover; }
+  .galeria { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px; }
+  .galeria button { padding:0; border:3px solid transparent; border-radius:10px; overflow:hidden; background:none; aspect-ratio:1; }
+  .galeria button.on { border-color:var(--chipon); }
+  .galeria img { width:100%; height:100%; object-fit:cover; display:block; }
+  .emos { display:flex; flex-wrap:wrap; gap:6px; } .emos button { font-size:26px; width:46px; height:46px; border-radius:12px; border:2px solid transparent; background:rgba(127,127,127,.12); }
+  .emos button.on { border-color:var(--chipon); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; } .chips button { font:inherit; font-weight:800; font-size:15px; padding:8px 12px; border-radius:20px; border:0; background:rgba(127,127,127,.15); color:inherit; }
+  .acc3 { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .acc3 button { font:inherit; font-size:14px; font-weight:800; padding:12px 4px; border-radius:12px; border:0; background:var(--tabon); color:var(--tabontx); }
+  .acc3 button.on { outline:3px solid var(--chipon); }
+  .grande { font-size:24px !important; font-weight:800; text-align:center; }
+  .barrita { height:8px; border-radius:6px; background:rgba(127,127,127,.2); overflow:hidden; margin-top:6px; } .barrita i { display:block; height:100%; background:#16a34a; }
+  .barrita.bajo i { background:#dc2626; } .barrita.medio i { background:#f59e0b; }
+  .xres { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:10px; }
+  .xres button { font:inherit; border:0; border-radius:12px; padding:8px 4px; background:var(--tarj); color:var(--tarjtx); box-shadow:var(--sombra); font-size:12px; font-weight:700; }
+  .xres button b { display:block; font-size:22px; } .xres button.on { outline:3px solid var(--chipon); }
+  .exc { cursor:pointer; } .exc .num small { font-size:14px; font-weight:700; opacity:.6; }
+  .prodfila { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(127,127,127,.18); cursor:pointer; }
+  .prodfila img, .prodfila .sinf { width:48px; height:48px; border-radius:10px; object-fit:cover; background:rgba(127,127,127,.15); display:flex; align-items:center; justify-content:center; font-size:22px; flex:none; }
+  .prodfila .n { flex:1; min-width:0; } .prodfila .pr { font-weight:800; text-align:right; }
+  .prodfila.apagado { opacity:.5; }
+  .catTit { font-weight:800; margin:14px 0 2px; font-size:15px; }
+  .movf { display:flex; gap:10px; padding:7px 0; border-bottom:1px solid rgba(127,127,127,.15); font-size:14px; } .movf .c { font-weight:800; min-width:58px; text-align:right; }
+  .movf .c.mas { color:#15803d; } .movf .c.menos { color:#b91c1c; }
+  .linkp { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(127,127,127,.15); font-size:14px; } .linkp span { flex:1; }
+  .linkp input { width:62px; font-size:16px; padding:6px; } .linkp button { border:0; background:none; font-size:18px; }
   .mas { width:42px; height:42px; border-radius:50%; border:2px solid var(--chipon); background:transparent; font-size:24px; font-weight:800; color:inherit; }
   label { display:block; font-weight:700; margin:12px 0 6px; }
   input, select { width:100%; font:inherit; font-size:21px; padding:12px; border:2px solid rgba(127,127,127,.35); border-radius:12px; background:#fff; color:#222; }
@@ -276,23 +311,14 @@
 
     <!-- EXISTENCIAS -->
     <section id="pExist" class="oculto">
-      <p class="chico" style="margin-top:0">Lo que queda guardado. Se descuenta solo con cada venta.</p>
+      <p class="chico" style="margin-top:0">Lo que queda guardado. Se descuenta solo con cada venta. Toca uno para ver todo y moverlo.</p>
+      <div class="xres" id="xRes"></div>
       <div class="exgrid" id="xLista"></div>
       <div id="xAdmin" class="oculto">
+        <button class="btn cafe" id="xNueva" style="width:100%;margin-top:14px">➕ Agregar algo para controlar</button>
         <div class="tarjeta" style="margin-top:14px">
-          <h3 style="margin-top:0">Últimos movimientos</h3>
+          <h3 style="margin-top:0">Últimos movimientos (todo)</h3>
           <div id="xMovs"></div>
-        </div>
-        <div class="tarjeta">
-          <h3 style="margin-top:0">¿Qué descuenta cada producto?</h3>
-          <p class="chico">Ejemplo: «Clásicos (4 uni)» descuenta 4 de Churros. Cámbialo si no es así.</p>
-          <div id="xMapa"></div>
-        </div>
-        <div class="tarjeta">
-          <h3 style="margin-top:0">Agregar algo para controlar</h3>
-          <input id="xNombre" maxlength="60" placeholder="Ej: Vasos de frappé">
-          <input id="xAlerta" type="number" inputmode="numeric" placeholder="Avisar cuando queden… (ej. 10)" style="margin-top:8px">
-          <button class="btn cafe" id="xAgregar" style="margin-top:8px;width:100%">Agregar</button>
         </div>
       </div>
     </section>
@@ -342,15 +368,10 @@
       </div>
       <div class="tarjeta">
         <h3 style="margin-top:0">Productos y precios</h3>
+        <p class="chico">Toca un producto para cambiarle la foto, el nombre, el precio, lo que descuenta, ocultarlo o borrarlo.</p>
+        <button class="btn cafe" id="aPNuevo" style="width:100%">➕ Producto nuevo</button>
         <div id="aProd"></div>
-        <label>Producto nuevo</label>
-        <input id="aPNombre" placeholder="Nombre">
-        <div class="dos" style="margin-top:8px">
-          <input id="aPCat" placeholder="Categoría" list="listaCats">
-          <input id="aPPrecio" type="number" inputmode="decimal" step="0.01" placeholder="Precio $">
-        </div>
         <datalist id="listaCats"></datalist>
-        <button class="btn cafe" id="aPAgregar" style="margin-top:8px;width:100%">Agregar producto</button>
       </div>
       <button class="btn instalar oculto" id="btnInstalar2" style="width:100%;margin-bottom:10px">📲 Instalar la app en este teléfono</button>
       <button class="btn rojo" id="salir" style="width:100%">Cerrar sesión en este teléfono</button>
@@ -362,6 +383,7 @@
     <button class="btn" id="bCobrar" disabled>Cobrar</button>
   </div>
 </div>
+<div class="hoja oculto" id="hoja"><div class="hcaja"><button class="hcerrar" id="hojaX" aria-label="Cerrar">✕</button><div id="hojaC"></div></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -412,7 +434,7 @@ async function rpc(fn, args = {}) {
   if (!res.ok) { const err = new Error((data && data.message) || ('Error ' + res.status)); err.servidor = true; throw err; }
   return data;
 }
-const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo la dueña puede hacer esto', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida', CLAVE_FORMATO: 'La clave debe ser de 4 a 6 números, sin letras ni espacios', CANTIDAD_INVALIDA: 'Cantidad inválida', NO_PUEDE_BORRAR: 'Solo puedes borrar tus ventas de los últimos 15 minutos. Pídele a un dueño que la borre.', NO_EXISTE: 'Esa venta no existe' };
+const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo la dueña puede hacer esto', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida', CLAVE_FORMATO: 'La clave debe ser de 4 a 6 números, sin letras ni espacios', CANTIDAD_INVALIDA: 'Cantidad inválida', NO_PUEDE_BORRAR: 'Solo puedes borrar tus ventas de los últimos 15 minutos. Pídele a un dueño que la borre.', NO_EXISTE: 'Esa venta no existe', FALTAN_DATOS: 'Falta el nombre o la categoría', FOTO_GRANDE: 'La foto es muy pesada', SUBIDA: 'No se pudo subir la foto, intenta otra vez' };
 const msg = e => MENSAJES[e.message] || (e.servidor ? e.message : 'Sin conexión. Intenta de nuevo.');
 
 /* ---------- ENTRADA ---------- */
@@ -493,7 +515,7 @@ function pintarVender() {
   const cats = categorias(); if (!S.cat || !cats.includes(S.cat)) S.cat = cats[0];
   $('cats').innerHTML = ''; cats.forEach(c => { const b = document.createElement('button'); if (c === S.cat) b.className = 'on';
     const conFoto = CAT.productos.find(p => p.activo && p.categoria === c && p.foto);
-    b.innerHTML = (conFoto ? `<img alt="" src="fotos/${encodeURIComponent(conFoto.foto)}.jpg">` : '') + '<span></span>';
+    b.innerHTML = (conFoto ? `<img alt="" src="${fotoUrl(conFoto.foto)}">` : '') + '<span></span>';
     b.querySelector('span').textContent = c;
     b.onclick = () => { S.cat = c; pintarVender(); }; $('cats').appendChild(b); });
   pintarOfertas(); pintarStockAviso();
@@ -502,7 +524,7 @@ function pintarVender() {
     const b = document.createElement('button'); b.className = 'prod';
     const n = S.carrito[p.id] || 0;
     const p1 = enBs(p) ? fB(p.precio_bs) : fU(p.precio_usd), p2 = enBs(p) ? fU(unitUsd(p)) : fB(unitBs(p));
-    b.innerHTML = `${n ? `<div class="cant">${n}</div>` : ''}${p.foto ? `<img loading="lazy" alt="" src="fotos/${encodeURIComponent(p.foto)}.jpg">` : ''}<div class="t"><b></b><div class="p1">${p1}</div><div class="p2">${p2}${p.par_bs ? ' · 2 × ' + fB(p.par_bs).replace(',00','') : ''}</div></div>`;
+    b.innerHTML = `${n ? `<div class="cant">${n}</div>` : ''}${p.foto ? `<img loading="lazy" alt="" src="${fotoUrl(p.foto)}">` : ''}<div class="t"><b></b><div class="p1">${p1}</div><div class="p2">${p2}${p.par_bs ? ' · 2 × ' + fB(p.par_bs).replace(',00','') : ''}</div></div>`;
     b.querySelector('b').textContent = p.nombre;
     const ex = exDe(p); if (ex) { const q = libre(ex), ok = q >= uniDe(p), d = document.createElement('div'); d.className = 'qd' + (q <= ex.alerta ? ' bajo' : ''); const rac = Math.floor(q / uniDe(p) + 1e-9); d.textContent = q <= 0 ? 'Agotado' : !ok ? 'No alcanza' : 'Quedan ' + rac; if (ok && uniDe(p) !== 1) d.title = fN(q) + ' sueltos';  b.appendChild(d); if (!ok) b.classList.add('sinstock'); }
     b.onclick = () => agregar(p);
@@ -690,19 +712,11 @@ async function cargarAdmin() {
       $('aVend').appendChild(f); });
   } catch (e) { $('aVend').textContent = msg(e); }
   $('listaCats').innerHTML = [...new Set([...categorias(), 'Tequeños', 'Bebidas'])].map(c => `<option value="${esc(c)}">`).join('');
-  $('aProd').innerHTML = '';
-  CAT.productos.forEach(p => { const f = document.createElement('div'); f.className = 'fila';
-    f.innerHTML = `<div class="n"><b></b><div class="chico"></div></div><input type="number" inputmode="decimal" step="0.01" style="width:100px;font-size:18px;padding:8px">`;
-    f.querySelector('b').textContent = p.nombre; f.querySelector('.chico').textContent = p.categoria + (enBs(p) ? ' · precio en Bs' + (p.par_bs ? ' (2 × ' + p.par_bs + ')' : '') : ' · precio en $') + (p.activo ? '' : ' · OCULTO');
-    const inp = f.querySelector('input'); inp.value = enBs(p) ? Number(p.precio_bs).toFixed(2) : Number(p.precio_usd).toFixed(2); inp.title = enBs(p) ? 'Bs' : '$';
-    inp.onchange = async () => { try { await rpc('guardar_producto', { p_pin: S.pin, p: enBs(p) ? { ...p, precio_bs: Number(inp.value) } : { ...p, precio_usd: Number(inp.value) } }); toast('Precio guardado'); await cargarCatalogo(); } catch (e) { toast(msg(e)); } };
-    const oc = document.createElement('button'); oc.className = 'btn sec'; oc.style.cssText = 'padding:8px 10px;font-size:14px'; oc.textContent = p.activo ? 'Ocultar' : 'Mostrar';
-    oc.onclick = async () => { try { await rpc('guardar_producto', { p_pin: S.pin, p: { ...p, activo: !p.activo } }); await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
-    f.appendChild(oc); $('aProd').appendChild(f); });
+  pintarProductosAdmin();
 }
 $('aTasaGuardar').onclick = async () => { const v = Number($('aTasa').value); if (!(v > 0)) return toast('Escribe la tasa'); try { await rpc('guardar_tasa', { p_pin: S.pin, p_tasa: v, p_fuente: 'manual' }); toast('Tasa guardada'); $('aTasa').value = ''; await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
 $('aVAgregar').onclick = async () => { const n = $('aVNombre').value.trim(), p = $('aVPin').value.trim(); if (!n || !p) return toast('Falta nombre o clave'); if (!claveOk(p)) return toast(MENSAJES.CLAVE_FORMATO); try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { nombre: n, pin: p } }); $('aVNombre').value = ''; $('aVPin').value = ''; toast('Vendedor agregado'); await cargarAdmin(); mostrarCompartir(n, p); } catch (e) { toast(msg(e)); } };
-$('aPAgregar').onclick = async () => { const n = $('aPNombre').value.trim(), c = $('aPCat').value.trim(), pr = Number($('aPPrecio').value); if (!n || !c || !(pr >= 0)) return toast('Falta nombre, categoría o precio'); try { await rpc('guardar_producto', { p_pin: S.pin, p: { nombre: n, categoria: c, precio_usd: pr } }); $('aPNombre').value = ''; $('aPPrecio').value = ''; toast('Producto agregado'); await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
+$('aPNuevo').onclick = () => abrirProducto(null);
 function salir() { if (cola().length && !confirm('Hay ventas sin enviar en este teléfono. Si sales se pierden. ¿Salir igual?')) return; localStorage.clear(); location.reload(); }
 $('salir').onclick = salir;
 
@@ -752,13 +766,6 @@ function pintarStockAviso() {
   const bajos = (CAT.existencias || []).filter(e => e.activo && e.controlada && quedan(e) <= e.alerta);
   $('stockAviso').innerHTML = bajos.map(e => `<div class="stockav">${quedan(e) <= 0 ? '❌ Se acabó' : '⚠️ Quedan ' + fN(quedan(e))}: ${esc(e.nombre)}. Hay que reponer.</div>`).join('');
 }
-async function moverEx(e, tipo) {
-  const t = prompt(tipo === 'entrada' ? `¿Cuántos llegaron de «${e.nombre}»?` : `¿Cuántos contaste de «${e.nombre}»? (lo que hay ahora mismo)`);
-  if (t == null || t.trim() === '') return;
-  const c = Number(t.replace(',', '.')); if (!(c >= 0)) return toast('Escribe solo el número');
-  try { await rpc('mover_existencia', { p_pin: S.pin, p: { id: e.id, tipo, cantidad: c } }); toast(tipo === 'entrada' ? '✓ Sumado' : '✓ Conteo guardado'); await cargarCatalogo(); pintarExist(); }
-  catch (er) { toast(msg(er)); }
-}
 function racionesHtml(e, q) {  // cuántas raciones salen de lo que queda, según cuántas lleva cada una
   if (!e.controlada || q <= 0) return '';
   const us = [...new Set(CAT.productos.filter(p => p.activo && p.existencia_id === e.id).map(uniDe))].filter(u => u > 1).sort((a, b) => a - b);
@@ -766,49 +773,261 @@ function racionesHtml(e, q) {  // cuántas raciones salen de lo que queda, segú
   return '<div class="chico" style="margin-top:6px">Con lo que queda salen:</div><div class="racs">' +
     us.map(u => { const r = Math.floor(q / u + 1e-9), s = q - r * u; return `<span>de ${fN(u)} → <b>${r}</b>${s > 0.001 ? ` <small>(sobran ${fN(s)})</small>` : ''}</span>`; }).join('') + '</div>';
 }
+/* ---------- FOTOS ---------- */
+const FN_URL = 'https://fltfvxruaxaoqhzweyvg.supabase.co/functions/v1/';
+const FOTOS_APP = ['clasicos_3','clasicos_4','clasicos_6','extra_grande','frappe_grande','frappe_pequeno','glaseados_arequipe_5','glaseados_arequipe_10','glaseados_chocolate_5','glaseados_chocolate_10','glaseados_mixto_5','glaseados_mixto_10','mini_arequipe_5','mini_chocolate_5','mini_mixto_5','pastelito_carne','pastelito_jamon_queso','pastelito_pizza','pastelito_pollo','rellenos_arequipe_2','rellenos_arequipe_3','rellenos_arequipe_4','rellenos_arequipe_6','rellenos_chocolate_2','rellenos_chocolate_3','rellenos_chocolate_4','rellenos_chocolate_6','topping','topping_clasicos','topping_rellenos'];
+const EMOJIS_EX = ['🥖','🍩','🌭','🥟','🧀','🍕','🥩','🍗','🥤','☕','🧋','🍫','🧁','🥛','🍯','📦'];
+function fotoUrl(f) { return !f ? '' : /^https?:/.test(f) ? f : `fotos/${encodeURIComponent(f)}.jpg`; }
+function leerImagen(file) { return new Promise((ok, mal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = mal; im.src = URL.createObjectURL(file); }); }
+async function subirFoto(file) {
+  const im = await leerImagen(file);
+  const k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  const res = await fetch(FN_URL + 'subir-foto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: S.pin, imagen: c.toDataURL('image/jpeg', 0.82) }) });
+  const d = await res.json().catch(() => ({}));
+  if (!res.ok || !d.url) { const e = new Error(d.error || 'SUBIDA'); e.servidor = true; throw e; }
+  return d.url;
+}
+// Selector de foto dentro de una ficha. estado = { foto, emoji? }; conEmoji = también deja elegir un dibujo.
+function selectorFoto(caja, estado, conEmoji) {
+  const pintar = () => {
+    caja.innerHTML = `<div class="fotoprev">${estado.foto ? `<img alt="" src="${fotoUrl(estado.foto)}">` : esc(conEmoji ? (estado.emoji || '📦') : '🖼️')}</div>
+      <button class="btn cafe" style="width:100%;margin-top:8px" data-a="subir">📷 Tomar o subir una foto</button>
+      <input type="file" accept="image/*" class="oculto">
+      ${conEmoji ? `<div class="chico" style="margin-top:10px">O un dibujo:</div><div class="emos">${EMOJIS_EX.map(e => `<button data-e="${e}" class="${!estado.foto && estado.emoji === e ? 'on' : ''}">${e}</button>`).join('')}</div>` : ''}
+      <details style="margin-top:10px"><summary class="chico" style="font-weight:800">🖼️ O elegir una de las fotos que ya tiene la app</summary>
+      <div class="galeria">${FOTOS_APP.map(f => `<button data-f="${f}" class="${estado.foto === f ? 'on' : ''}"><img loading="lazy" alt="" src="${fotoUrl(f)}"></button>`).join('')}</div></details>
+      ${estado.foto ? '<button class="btn sec" style="width:100%;margin-top:8px" data-a="quitar">Quitar la foto</button>' : ''}`;
+    const inp = caja.querySelector('input[type=file]');
+    caja.querySelector('[data-a=subir]').onclick = () => inp.click();
+    inp.onchange = async () => { const f = inp.files[0]; if (!f) return; toast('Subiendo foto…', 8000);
+      try { estado.foto = await subirFoto(f); toast('✓ Foto lista. Toca «Guardar»'); pintar(); } catch (er) { toast(msg(er)); } };
+    caja.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { estado.foto = b.dataset.f; pintar(); });
+    caja.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { estado.emoji = b.dataset.e; estado.foto = ''; pintar(); });
+    const q = caja.querySelector('[data-a=quitar]'); if (q) q.onclick = () => { estado.foto = ''; pintar(); };
+  };
+  pintar();
+}
+
+/* ---------- HOJA (ventana que sube desde abajo) ---------- */
+function abrirHoja(html) { $('hojaC').innerHTML = html; $('hoja').classList.remove('oculto'); $('hoja').querySelector('.hcaja').scrollTop = 0; document.body.style.overflow = 'hidden'; return $('hojaC'); }
+function cerrarHoja() { $('hoja').classList.add('oculto'); $('hojaC').innerHTML = ''; document.body.style.overflow = ''; }
+$('hojaX').onclick = cerrarHoja;
+$('hoja').onclick = ev => { if (ev.target === $('hoja')) cerrarHoja(); };
+
+/* ---------- PRODUCTOS (Ajustes) ---------- */
+function pintarProductosAdmin() {
+  const c = $('aProd'); c.innerHTML = '';
+  categorias().concat([...new Set(CAT.productos.map(p => p.categoria))].filter(x => !categorias().includes(x))).forEach(cat => {
+    const h = document.createElement('div'); h.className = 'catTit'; h.textContent = cat; c.appendChild(h);
+    CAT.productos.filter(p => p.categoria === cat).forEach(p => {
+      const f = document.createElement('div'); f.className = 'prodfila' + (p.activo ? '' : ' apagado');
+      const ex = (CAT.existencias || []).find(e => e.id === p.existencia_id);
+      f.innerHTML = `${p.foto ? `<img loading="lazy" alt="" src="${fotoUrl(p.foto)}">` : '<div class="sinf">🖼️</div>'}<div class="n"><b></b><div class="chico"></div></div><div class="pr">${enBs(p) ? fB(p.precio_bs) : fU(p.precio_usd)} ›</div>`;
+      f.querySelector('b').textContent = p.nombre;
+      f.querySelector('.chico').textContent = (p.activo ? '' : 'OCULTO · ') + (ex ? `descuenta ${fN(uniDe(p))} de ${ex.nombre}` : 'no descuenta existencias') + (p.foto ? '' : ' · sin foto');
+      f.onclick = () => abrirProducto(p);
+      c.appendChild(f);
+    });
+  });
+}
+function abrirProducto(p) {
+  const nuevo = !p;
+  const st = { foto: p ? p.foto || '' : '', bs: p ? enBs(p) : false };
+  const h = abrirHoja(`<h2>${nuevo ? '➕ Producto nuevo' : '✏️ ' + esc(p.nombre)}</h2>
+    <div class="hsec"><div class="et">Foto</div><div id="pfFoto"></div></div>
+    <div class="hsec"><div class="et">Datos</div>
+      <label>Nombre</label><input id="pfNom" maxlength="60" placeholder="Ej: Tequeños (6 uni)">
+      <label>Categoría (el círculo donde sale)</label><input id="pfCat" list="listaCats" placeholder="Ej: Tequeños">
+      <label>Se cobra en</label><div class="acc3" style="grid-template-columns:1fr 1fr"><button data-m="usd">Dólares $</button><button data-m="bs">Bolívares Bs</button></div>
+      <label id="pfPrecioL">Precio</label><input id="pfPrecio" type="number" inputmode="decimal" step="0.01" class="grande">
+      <div id="pfParC"><label>Precio si llevan 2 (opcional, en Bs)</label><input id="pfPar" type="number" inputmode="decimal" step="0.01" placeholder="Ej: 2500"></div>
+    </div>
+    <div class="hsec"><div class="et">Existencias</div>
+      <label>¿De qué descuenta al venderse?</label><select id="pfEx"></select>
+      <div id="pfUniC"><label>¿Cuántas unidades lleva cada uno?</label><input id="pfUni" type="number" inputmode="decimal" min="0.1" step="0.1" class="grande"></div>
+    </div>
+    <button class="btn" id="pfGuardar" style="width:100%;margin-top:14px">Guardar</button>
+    ${nuevo ? '' : `<div class="dos" style="margin-top:8px"><button class="btn sec" id="pfOcultar">${p.activo ? '🙈 Ocultar' : '👁 Mostrar'}</button><button class="btn rojo" id="pfBorrar">🗑 Borrar</button></div>`}`);
+  selectorFoto(h.querySelector('#pfFoto'), st, false);
+  $('pfNom').value = p ? p.nombre : ''; $('pfCat').value = p ? p.categoria : (S.cat || '');
+  $('pfPrecio').value = p ? (enBs(p) ? Number(p.precio_bs) : Number(p.precio_usd)) : '';
+  $('pfPar').value = p && p.par_bs ? Number(p.par_bs) : '';
+  $('pfEx').innerHTML = '<option value="">— No descuenta nada —</option>' + (CAT.existencias || []).map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('');
+  $('pfEx').value = p && p.existencia_id ? p.existencia_id : ''; $('pfUni').value = p ? uniDe(p) : 1;
+  const moneda = () => { h.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', (b.dataset.m === 'bs') === st.bs)); $('pfPrecioL').textContent = st.bs ? 'Precio en Bs (fijo, no cambia con la tasa)' : 'Precio en $'; $('pfParC').classList.toggle('oculto', !st.bs); };
+  h.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { st.bs = b.dataset.m === 'bs'; moneda(); }); moneda();
+  const exUi = () => $('pfUniC').classList.toggle('oculto', !$('pfEx').value); $('pfEx').onchange = exUi; exUi();
+  $('pfGuardar').onclick = async () => {
+    const nom = $('pfNom').value.trim(), cat = $('pfCat').value.trim(), pr = Number($('pfPrecio').value), par = Number($('pfPar').value), u = Number($('pfUni').value);
+    if (!nom || !cat) return toast('Falta el nombre o la categoría');
+    if (!($('pfPrecio').value !== '' && pr >= 0)) return toast('Escribe el precio');
+    if ($('pfEx').value && !(u > 0)) return toast('Escribe cuántas unidades lleva');
+    const datos = { id: p ? p.id : '', nombre: nom, categoria: cat, activo: p ? p.activo : true, foto: st.foto || '',
+      precio_usd: st.bs ? '' : pr, precio_bs: st.bs ? pr : '', par_bs: st.bs && par > 0 ? par : '' };
+    $('pfGuardar').disabled = true;
+    try {
+      const r = await rpc('guardar_producto', { p_pin: S.pin, p: datos });
+      const id = (r && r.id) || (p && p.id);
+      if (id && ($('pfEx').value !== (p && p.existencia_id || '') || ($('pfEx').value && u !== (p ? uniDe(p) : 1))))
+        await rpc('asignar_existencia', { p_pin: S.pin, p_producto: id, p_existencia: $('pfEx').value || null, p_unidades: $('pfEx').value ? u : 1 });
+      toast(nuevo ? '✓ Producto agregado' : '✓ Guardado'); cerrarHoja(); await cargarCatalogo(); cargarAdmin();
+    } catch (er) { toast(msg(er)); $('pfGuardar').disabled = false; }
+  };
+  if (!nuevo) {
+    $('pfOcultar').onclick = async () => { try { await rpc('guardar_producto', { p_pin: S.pin, p: { ...p, activo: !p.activo } }); toast(p.activo ? 'Oculto: ya no sale en Vender' : 'Visible otra vez'); cerrarHoja(); await cargarCatalogo(); cargarAdmin(); } catch (er) { toast(msg(er)); } };
+    $('pfBorrar').onclick = async () => {
+      if (!confirm(`¿Borrar «${p.nombre}» para siempre?\n\nLas ventas que ya se hicieron no se pierden (guardan su nombre y precio).\nSi solo quieres que no salga por un tiempo, mejor usa «Ocultar».`)) return;
+      try { await rpc('borrar_producto', { p_pin: S.pin, p_id: p.id }); delete S.carrito[p.id]; toast('Producto borrado'); cerrarHoja(); await cargarCatalogo(); cargarAdmin(); } catch (er) { toast(msg(er)); }
+    };
+  }
+}
+
+/* ---------- EXISTENCIAS ---------- */
+const xFiltro = { v: 'todos' };
+function estadoEx(e) { const q = quedan(e); return !e.activo ? 'oculto' : !e.controlada ? 'sin' : q <= 0 ? 'cero' : q <= e.alerta ? 'bajo' : 'ok'; }
+function barraEx(e, q) { const tope = Math.max(e.alerta * 4, 1), pct = Math.max(0, Math.min(100, q / tope * 100)); return `<div class="barrita ${q <= e.alerta ? 'bajo' : q <= e.alerta * 2 ? 'medio' : ''}"><i style="width:${pct}%"></i></div>`; }
 function pintarExist() {
-  const adm = S.yo && S.yo.es_admin, xs = (CAT.existencias || []).filter(e => e.activo || adm);
-  $('xLista').innerHTML = xs.length ? '' : '<p class="chico">Todavía no hay nada para controlar.</p>';
+  const adm = S.yo && S.yo.es_admin, todos = (CAT.existencias || []).filter(e => e.activo || adm);
+  const cuenta = k => todos.filter(e => k === 'reponer' ? ['bajo', 'cero'].includes(estadoEx(e)) : estadoEx(e) === k).length;
+  $('xRes').innerHTML = [['todos', todos.length, 'Todo'], ['reponer', cuenta('reponer'), '⚠️ Reponer'], ['sin', cuenta('sin'), 'Sin cargar']]
+    .map(([k, n, et]) => `<button data-f="${k}" class="${xFiltro.v === k ? 'on' : ''}"><b>${n}</b>${et}</button>`).join('');
+  $('xRes').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { xFiltro.v = b.dataset.f; pintarExist(); });
+  const xs = todos.filter(e => xFiltro.v === 'todos' || (xFiltro.v === 'reponer' ? ['bajo', 'cero'].includes(estadoEx(e)) : estadoEx(e) === xFiltro.v));
+  $('xLista').innerHTML = xs.length ? '' : '<p class="chico">No hay nada aquí.</p>';
   xs.forEach(e => {
-    const q = quedan(e), bajo = e.controlada && q <= e.alerta, d = document.createElement('div'); d.className = 'exc' + (bajo && e.activo ? ' bajo' : '');
-    d.innerHTML = (e.foto ? `<img alt="" src="fotos/${encodeURIComponent(e.foto)}.jpg">` : `<div class="emo">${esc(e.emoji)}</div>`) +
-      `<div class="t"><b></b><div class="num">${fN(q)}</div><div class="chico">quedan</div>` +
-      `<div class="est ${bajo ? 'bajo' : 'ok'}">${!e.activo ? 'OCULTO' : !e.controlada ? '<span style="color:#888">Sin cargar todavía</span>' : q <= 0 ? '❌ Se acabó' : bajo ? '⚠️ Hay que reponer' : '✓ Hay suficiente'}</div>` +
-      `<div class="chico">Vendidos hoy: ${fN(e.vendidos_hoy)} · Aviso en ${e.alerta}</div>${racionesHtml(e, q)}</div>`;
+    const q = quedan(e), es = estadoEx(e), d = document.createElement('div'); d.className = 'exc' + (es === 'bajo' || es === 'cero' ? ' bajo' : '');
+    d.innerHTML = (e.foto ? `<img alt="" loading="lazy" src="${fotoUrl(e.foto)}">` : `<div class="emo">${esc(e.emoji || '📦')}</div>`) +
+      `<div class="t"><b></b><div class="num">${e.controlada ? fN(q) : '—'} ${e.controlada ? '<small>quedan</small>' : ''}</div>${e.controlada ? barraEx(e, q) : ''}` +
+      `<div class="est ${es === 'ok' ? 'ok' : 'bajo'}">${es === 'oculto' ? 'OCULTO' : es === 'sin' ? '<span style="color:#888">Sin cargar todavía</span>' : es === 'cero' ? '❌ Se acabó' : es === 'bajo' ? '⚠️ Hay que reponer' : '✓ Hay suficiente'}</div>` +
+      `<div class="chico">Hoy se vendieron ${fN(e.vendidos_hoy)}</div>${adm ? '<div class="btns"><button data-r="entrada">➕ Llegaron</button><button data-r="ver">Ver todo ›</button></div>' : ''}</div>`;
     d.querySelector('b').textContent = e.nombre;
-    if (adm) {
-      const bs = document.createElement('div'); bs.className = 'btns';
-      const mk = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.onclick = fn; bs.appendChild(b); };
-      mk('➕ Llegaron', () => moverEx(e, 'entrada'));
-      mk('✏️ Conté', () => moverEx(e, 'conteo'));
-      mk('🔔 Aviso', async () => { const t = prompt(`¿Avisar cuando queden cuántos de «${e.nombre}»?`, e.alerta); if (t == null) return; const n = parseInt(t, 10); if (!(n >= 0)) return toast('Escribe solo el número'); try { await rpc('guardar_existencia', { p_pin: S.pin, p: { id: e.id, alerta: n } }); await cargarCatalogo(); pintarExist(); } catch (er) { toast(msg(er)); } });
-      mk(e.activo ? '🙈 Ocultar' : '👁 Mostrar', async () => { try { await rpc('guardar_existencia', { p_pin: S.pin, p: { id: e.id, activo: !e.activo } }); await cargarCatalogo(); pintarExist(); } catch (er) { toast(msg(er)); } });
-      d.querySelector('.t').appendChild(bs);
-    }
+    d.onclick = () => abrirExist(e.id);
+    d.querySelectorAll('[data-r]').forEach(b => b.onclick = ev => { ev.stopPropagation(); abrirExist(e.id, b.dataset.r === 'entrada' ? 'entrada' : null); });
     $('xLista').appendChild(d);
   });
   $('xAdmin').classList.toggle('oculto', !adm);
   if (!adm) return;
   const ms = CAT.movimientos || [];
-  $('xMovs').innerHTML = ms.length ? ms.map(m => `<div class="fila"><div class="n"><b>${m.tipo === 'entrada' ? '➕ Llegaron ' + fN(m.cantidad) : '✏️ Conteo: ' + fN(m.contado) + ' (' + (m.cantidad >= 0 ? '+' : '') + fN(m.cantidad) + ')'}</b> · ${esc(m.existencia)}<div class="chico">${esc(m.quien || '')} · ${new Date(m.fecha).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div></div></div>`).join('') : '<p class="chico">Todavía no hay movimientos.</p>';
-  $('xMapa').innerHTML = '';
-  CAT.productos.forEach(p => {
-    const f = document.createElement('div'); f.className = 'fila';
-    f.innerHTML = `<div class="n"><b></b></div><select style="max-width:150px;font-size:14px;padding:6px"></select><input type="number" inputmode="decimal" min="0.1" step="0.1" style="width:64px;font-size:16px;padding:6px">`;
-    f.querySelector('b').textContent = p.nombre;
-    const sel = f.querySelector('select'), inp = f.querySelector('input');
-    sel.innerHTML = '<option value="">— no descuenta —</option>' + (CAT.existencias || []).map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('');
-    sel.value = p.existencia_id || ''; inp.value = p.unidades || 1; inp.disabled = !sel.value;
-    const guardar = async () => { const u = Number(inp.value); if (!(u > 0)) return toast('Escribe cuántos descuenta'); try { await rpc('asignar_existencia', { p_pin: S.pin, p_producto: p.id, p_existencia: sel.value || null, p_unidades: u }); toast('Guardado'); await cargarCatalogo(); } catch (er) { toast(msg(er)); } };
-    sel.onchange = () => { inp.disabled = !sel.value; guardar(); }; inp.onchange = guardar;
-    $('xMapa').appendChild(f);
-  });
+  $('xMovs').innerHTML = ms.length ? ms.map(m => movHtml(m, true)).join('') : '<p class="chico">Todavía no hay movimientos.</p>';
 }
-$('xAgregar').onclick = async () => {
-  const n = $('xNombre').value.trim(), a = parseInt($('xAlerta').value, 10); if (!n) return toast('Escribe el nombre');
-  try { await rpc('guardar_existencia', { p_pin: S.pin, p: { nombre: n, alerta: a >= 0 ? a : 10 } }); $('xNombre').value = ''; $('xAlerta').value = ''; toast('✓ Agregado'); await cargarCatalogo(); pintarExist(); }
-  catch (er) { toast(msg(er)); }
-};
+function movHtml(m, conNombre) {
+  const c = Number(m.cantidad), f = new Date(m.fecha).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const que = m.tipo === 'entrada' ? '➕ Llegaron' : m.tipo === 'salida' ? '➖ Salida' : '✏️ Conteo: había ' + fN(m.contado);
+  return `<div class="movf"><div class="c ${c >= 0 ? 'mas' : 'menos'}">${c >= 0 ? '+' : ''}${fN(c)}</div><div style="flex:1"><b>${que}</b>${conNombre ? ' · ' + esc(m.existencia) : ''}${m.nota ? `<div>📝 ${esc(m.nota)}</div>` : ''}<div class="chico">${esc(m.quien || '')} · ${f}</div></div></div>`;
+}
+function abrirExist(id, accion) {
+  const e = (CAT.existencias || []).find(x => x.id === id); if (!e) return cerrarHoja();
+  const adm = S.yo && S.yo.es_admin, q = quedan(e);
+  const prods = CAT.productos.filter(p => p.existencia_id === e.id);
+  const h = abrirHoja(`<h2>${esc(e.emoji || '📦')} ${esc(e.nombre)}</h2>
+    <div class="hsec" style="display:flex;gap:12px;align-items:center">
+      <div style="width:92px;height:92px;border-radius:14px;overflow:hidden;flex:none;background:rgba(127,127,127,.12);display:flex;align-items:center;justify-content:center;font-size:48px">${e.foto ? `<img alt="" src="${fotoUrl(e.foto)}" style="width:100%;height:100%;object-fit:cover">` : esc(e.emoji || '📦')}</div>
+      <div style="flex:1"><div style="font-size:44px;font-weight:800;line-height:1">${e.controlada ? fN(q) : '—'}</div><div class="chico">${e.controlada ? 'quedan ahora' : 'todavía no se ha cargado nada'}</div>${e.controlada ? barraEx(e, q) : ''}
+      <div class="chico" style="margin-top:4px">Hoy se vendieron ${fN(e.vendidos_hoy)} · Aviso cuando queden ${e.alerta}</div></div>
+    </div>
+    ${racionesHtml(e, q) ? `<div class="hsec"><div class="et">Raciones que salen</div>${racionesHtml(e, q).replace('<div class="chico" style="margin-top:6px">Con lo que queda salen:</div>', '')}</div>` : ''}
+    ${adm ? `<div class="hsec"><div class="et">Mover</div>
+      <div class="acc3"><button data-t="entrada">➕ Llegaron</button><button data-t="salida">➖ Salida</button><button data-t="conteo">✏️ Conté</button></div>
+      <div id="xMov" class="oculto" style="margin-top:10px">
+        <div class="chico" id="xMovAyuda"></div>
+        <input id="xMovCant" type="number" inputmode="decimal" min="0" class="grande" style="margin-top:6px">
+        <div class="chips" id="xMovChips"></div>
+        <input id="xMovNota" maxlength="120" placeholder="Nota (opcional): ej. se quemaron 2">
+        <button class="btn" id="xMovOk" style="width:100%;margin-top:8px">Guardar</button>
+      </div></div>` : ''}
+    <div class="hsec"><details ${prods.length <= 5 ? 'open' : ''}><summary class="et" style="cursor:pointer">Productos que descuentan de aquí (${prods.length}) ${prods.length > 5 ? '· toca para ver' : ''}</summary><div id="xLinks"></div></details>${adm ? '<select id="xLinkAdd" style="margin-top:8px"></select>' : ''}</div>
+    ${adm ? `<div class="hsec"><div class="et">Avisarme cuando queden</div>
+      <div style="display:flex;gap:8px;align-items:center"><button class="mas" id="xAvM">−</button><input id="xAv" type="number" inputmode="numeric" class="grande" style="flex:1"><button class="mas" id="xAvP">+</button></div></div>
+      <div class="hsec"><div class="et">Historial</div><div id="xHist" class="chico">Cargando…</div></div>
+      <div class="hsec"><div class="et">Nombre y foto</div><input id="xNom" maxlength="60"><div id="xFoto" style="margin-top:8px"></div>
+        <button class="btn cafe" id="xGuardarDatos" style="width:100%;margin-top:8px">Guardar nombre y foto</button></div>
+      <div class="dos" style="margin-top:12px"><button class="btn sec" id="xOcultar">${e.activo ? '🙈 Ocultar' : '👁 Mostrar'}</button><button class="btn rojo" id="xBorrar">🗑 Borrar</button></div>` : ''}`);
+
+  // productos enlazados
+  const links = h.querySelector('#xLinks');
+  links.innerHTML = prods.length ? '' : '<p class="chico">Ninguno todavía.</p>';
+  prods.forEach(p => {
+    const f = document.createElement('div'); f.className = 'linkp';
+    f.innerHTML = `<span></span>${adm ? `<small>lleva</small><input type="number" inputmode="decimal" min="0.1" step="0.1" value="${uniDe(p)}"><button title="Quitar">✕</button>` : `<small>lleva ${fN(uniDe(p))}</small>`}`;
+    f.querySelector('span').textContent = p.nombre;
+    if (adm) {
+      f.querySelector('input').onchange = async ev => { const u = Number(ev.target.value); if (!(u > 0)) return toast('Escribe cuántas lleva'); try { await rpc('asignar_existencia', { p_pin: S.pin, p_producto: p.id, p_existencia: e.id, p_unidades: u }); toast('✓ Guardado'); await cargarCatalogo(); abrirExist(e.id); } catch (er) { toast(msg(er)); } };
+      f.querySelector('button').onclick = async () => { try { await rpc('asignar_existencia', { p_pin: S.pin, p_producto: p.id, p_existencia: null, p_unidades: 1 }); toast('Ya no descuenta de aquí'); await cargarCatalogo(); abrirExist(e.id); } catch (er) { toast(msg(er)); } };
+    }
+    links.appendChild(f);
+  });
+  if (!adm) return;
+  const add = h.querySelector('#xLinkAdd');
+  add.innerHTML = '<option value="">➕ Hacer que otro producto descuente de aquí…</option>' + CAT.productos.filter(p => p.existencia_id !== e.id).map(p => `<option value="${p.id}">${esc(p.nombre)}</option>`).join('');
+  add.onchange = async () => { const p = CAT.productos.find(x => x.id === add.value); if (!p) return;
+    const t = prompt(`¿Cuántas unidades de «${e.nombre}» lleva «${p.nombre}»?`, '1'); const u = Number(String(t || '').replace(',', '.'));
+    if (!(u > 0)) { add.value = ''; return; }
+    try { await rpc('asignar_existencia', { p_pin: S.pin, p_producto: p.id, p_existencia: e.id, p_unidades: u }); toast('✓ Agregado'); await cargarCatalogo(); abrirExist(e.id); } catch (er) { toast(msg(er)); } };
+
+  // mover: llegaron / salida / conté
+  let tipo = null;
+  const AYUDA = { entrada: '¿Cuántos llegaron? Se SUMAN a lo que hay.', salida: '¿Cuántos se sacaron sin venderse? (se dañaron, se regalaron, se comieron). Se RESTAN.', conteo: '¿Cuántos hay AHORA MISMO? Lo que cuentes reemplaza el número de la app.' };
+  const CHIPS = { entrada: [10, 20, 50, 100], salida: [1, 2, 5, 10], conteo: [] };
+  const elegir = t2 => { tipo = t2; h.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === tipo));
+    $('xMov').classList.remove('oculto'); $('xMovAyuda').textContent = AYUDA[tipo]; $('xMovCant').value = tipo === 'conteo' && e.controlada ? Math.max(0, q) : '';
+    $('xMovChips').innerHTML = CHIPS[tipo].map(n => `<button data-n="${n}">${tipo === 'salida' ? '−' : '+'}${n}</button>`).join('');
+    $('xMovChips').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { $('xMovCant').value = (Number($('xMovCant').value) || 0) + Number(b.dataset.n); });
+    $('xMovCant').focus(); };
+  h.querySelectorAll('[data-t]').forEach(b => b.onclick = () => elegir(b.dataset.t));
+  $('xMovOk').onclick = async () => {
+    const c = Number(String($('xMovCant').value).replace(',', '.'));
+    if (!(c >= 0) || $('xMovCant').value === '' || (tipo !== 'conteo' && c === 0)) return toast('Escribe la cantidad');
+    if (tipo === 'salida' && e.controlada && c > q && !confirm(`Vas a sacar ${fN(c)} pero la app dice que quedan ${fN(q)}. ¿Seguro?`)) return;
+    $('xMovOk').disabled = true;
+    try { await rpc('mover_existencia', { p_pin: S.pin, p: { id: e.id, tipo, cantidad: c, nota: $('xMovNota').value } });
+      toast(tipo === 'entrada' ? `✓ Sumados ${fN(c)}` : tipo === 'salida' ? `✓ Restados ${fN(c)}` : '✓ Conteo guardado'); await cargarCatalogo(); pintarExist(); abrirExist(e.id); }
+    catch (er) { toast(msg(er)); $('xMovOk').disabled = false; }
+  };
+  if (accion) elegir(accion);
+
+  // aviso
+  $('xAv').value = e.alerta;
+  const guardarAviso = async n => { if (!(n >= 0)) return; $('xAv').value = n; try { await rpc('guardar_existencia', { p_pin: S.pin, p: { id: e.id, alerta: n } }); toast('✓ Aviso en ' + n); await cargarCatalogo(); pintarExist(); } catch (er) { toast(msg(er)); } };
+  $('xAvM').onclick = () => guardarAviso(Math.max(0, (parseInt($('xAv').value, 10) || 0) - 1));
+  $('xAvP').onclick = () => guardarAviso((parseInt($('xAv').value, 10) || 0) + 1);
+  $('xAv').onchange = () => guardarAviso(parseInt($('xAv').value, 10));
+
+  // historial propio
+  rpc('movimientos_existencia', { p_pin: S.pin, p_id: e.id }).then(ms => { const c = $('xHist'); if (c) c.innerHTML = ms.length ? ms.map(m => movHtml(m, false)).join('') : 'Todavía no hay movimientos.'; }).catch(() => { const c = $('xHist'); if (c) c.textContent = 'No se pudo cargar.'; });
+
+  // nombre y foto
+  const st = { foto: e.foto || '', emoji: e.emoji || '📦' };
+  $('xNom').value = e.nombre;
+  selectorFoto(h.querySelector('#xFoto'), st, true);
+  $('xGuardarDatos').onclick = async () => { const n = $('xNom').value.trim(); if (!n) return toast('Escribe el nombre');
+    try { await rpc('guardar_existencia', { p_pin: S.pin, p: { id: e.id, nombre: n, foto: st.foto || '', emoji: st.emoji } }); toast('✓ Guardado'); await cargarCatalogo(); pintarExist(); abrirExist(e.id); } catch (er) { toast(msg(er)); } };
+  $('xOcultar').onclick = async () => { try { await rpc('guardar_existencia', { p_pin: S.pin, p: { id: e.id, activo: !e.activo } }); toast(e.activo ? 'Oculto' : 'Visible'); await cargarCatalogo(); pintarExist(); abrirExist(e.id); } catch (er) { toast(msg(er)); } };
+  $('xBorrar').onclick = async () => {
+    if (!confirm(`¿Borrar «${e.nombre}» para siempre?\n\nSe borra su historial de movimientos${prods.length ? ` y ${prods.length} producto(s) dejan de descontar de aquí` : ''}. Las ventas no se tocan.`)) return;
+    try { await rpc('guardar_existencia', { p_pin: S.pin, p: { id: e.id, borrar: true } }); toast('Borrado'); cerrarHoja(); await cargarCatalogo(); pintarExist(); } catch (er) { toast(msg(er)); }
+  };
+}
+function nuevaExist() {
+  const st = { foto: '', emoji: '📦' };
+  const h = abrirHoja(`<h2>➕ Algo nuevo para controlar</h2>
+    <div class="hsec"><label style="margin-top:0">Nombre</label><input id="nxNom" maxlength="60" placeholder="Ej: Tequeños, Vasos de frappé">
+      <label>Avisarme cuando queden</label><input id="nxAv" type="number" inputmode="numeric" class="grande" value="10">
+      <label>¿Cuántos hay ahora? (opcional)</label><input id="nxCant" type="number" inputmode="decimal" class="grande" placeholder="Déjalo vacío si todavía no sabes"></div>
+    <div class="hsec"><div class="et">Foto o dibujo</div><div id="nxFoto"></div></div>
+    <button class="btn" id="nxOk" style="width:100%;margin-top:14px">Agregar</button>`);
+  selectorFoto(h.querySelector('#nxFoto'), st, true);
+  $('nxOk').onclick = async () => {
+    const n = $('nxNom').value.trim(), a = parseInt($('nxAv').value, 10), c = Number($('nxCant').value); if (!n) return toast('Escribe el nombre');
+    $('nxOk').disabled = true;
+    try { const r = await rpc('guardar_existencia', { p_pin: S.pin, p: { nombre: n, alerta: a >= 0 ? a : 10, foto: st.foto || '', emoji: st.emoji } });
+      if ($('nxCant').value !== '' && c >= 0) await rpc('mover_existencia', { p_pin: S.pin, p: { id: r.id, tipo: 'conteo', cantidad: c, nota: 'Carga inicial' } });
+      toast('✓ Agregado'); await cargarCatalogo(); pintarExist(); abrirExist(r.id); }
+    catch (er) { toast(msg(er)); $('nxOk').disabled = false; }
+  };
+}
+$('xNueva').onclick = nuevaExist;
 
 /* ---------- COMPARTIR ACCESO ---------- */
 const URL_APP = 'https://gomezprospecto2017-lgtm.github.io/churrikos-ventas/';
