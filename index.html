@@ -156,9 +156,25 @@
   .rventa .an { margin-top:8px; font:inherit; font-size:13px; font-weight:800; color:#b91c1c; background:none; border:1.5px solid #b91c1c; border-radius:8px; padding:4px 10px; }
   .rventa.anulada { opacity:.5; } .rventa.anulada b { text-decoration:line-through; }
   .btn.instalar { width:100%; margin-top:14px; background:#16a34a; color:#fff; }
+  .instalarav { display:flex; align-items:center; gap:10px; background:#16a34a; color:#fff; padding:10px 14px; font-size:14px; }
+  .instalarav.oculto { display:none; }
+  .instalarav span { flex:1; }
+  .instalarav button { font:inherit; font-weight:800; border:0; border-radius:10px; padding:8px 14px; background:#fff; color:#15803d; }
 </style>
 </head>
 <body>
+<script>
+// Si el enlace se abrió en WhatsApp, Opera, Samsung, etc., se pasa solo a Chrome (ahí se puede instalar)
+(function () {
+  var ua = navigator.userAgent, std = window.matchMedia('(display-mode: standalone)').matches;
+  var chrome = /Chrome\/\d+/.test(ua) && !/; wv\)|SamsungBrowser|OPR\/|OPX|Opera|EdgA|FBAN|FBAV|FB_IAB|Instagram|MiuiBrowser|HeyTap|UCBrowser|YaBrowser|DuckDuckGo|Firefox|Vivaldi/i.test(ua);
+  if (/Android/i.test(ua) && !std && !chrome && !sessionStorage.getItem('chromeIntentado')) {
+    sessionStorage.setItem('chromeIntentado', '1');
+    var m = location.hash.match(/^#c=(\d{4,6})$/), q = m ? '?c=' + m[1] : location.search;
+    location.href = 'intent://' + location.host + location.pathname + q + '#Intent;scheme=https;package=com.android.chrome;end';
+  }
+})();
+</script>
 
 <!-- ENTRADA CON CLAVE -->
 <section id="vEntrar" class="pin">
@@ -178,6 +194,7 @@
     <div class="tasa"><div id="hTasa">Tasa: —</div><div id="hQuien" style="font-size:12px;opacity:.9"></div></div>
   </header>
   <div class="aviso" id="aviso"></div>
+  <div class="instalarav oculto" id="instalarAv"><span>📲 <b>Instala la app</b> y ábrela desde tu pantalla, sin Chrome.</span><button id="btnInstalar3">Instalar</button></div>
   <nav>
     <button data-v="vender" class="on">Vender</button>
     <button data-v="calc">Calcular</button>
@@ -745,7 +762,7 @@ $('xAgregar').onclick = async () => {
 /* ---------- COMPARTIR ACCESO ---------- */
 const URL_APP = 'https://gomezprospecto2017-lgtm.github.io/churrikos-ventas/';
 function textoAcceso(nombre, pin) {
-  return `Hola ${nombre}, esta es la app de ventas de Churrikos W&A 🍩\n\n1) Toca este enlace (entra solo, ya lleva tu clave):\n${URL_APP}#c=${pin}\n2) Ya adentro, toca los tres puntitos ⋮ de arriba a la derecha y luego «Agregar a pantalla principal».\n3) Si algún día te pide clave, es: *${pin}*\n\nEste mensaje es solo para ti: no lo reenvíes. Cada venta queda a tu nombre.`;
+  return `Hola ${nombre}, esta es la app de ventas de Churrikos W&A 🍩\n\n1) Toca este enlace (se abre en Chrome y entra solo, ya lleva tu clave):\n${URL_APP}#c=${pin}\n2) Arriba te sale un botón verde «Instalar»: tócalo. Desde ahí abres la app con el ícono Churrikos, sin pasar por Chrome.\n3) Si algún día te pide clave, es: *${pin}*\n\nEste mensaje es solo para ti: no lo reenvíes. Cada venta queda a tu nombre.`;
 }
 function abrirWhatsApp(texto) {
   if (navigator.share) { navigator.share({ text: texto }).catch(() => {}); return; }
@@ -779,8 +796,8 @@ function iniciar() {
   $('navOfertas').classList.toggle('oculto', !S.yo.es_admin);
   pintarTodo(); cargarCatalogo(); enviarCola(); ver('vender');
 }
-const pinEnlace = (location.hash.match(/^#c=(\d{4,6})$/) || [])[1];
-if (pinEnlace) history.replaceState(null, '', location.pathname + location.search);
+const pinEnlace = (location.hash.match(/^#c=(\d{4,6})$/) || [])[1] || ((new URLSearchParams(location.search).get('c') || '').match(/^\d{4,6}$/) || [])[0];
+if (pinEnlace) history.replaceState(null, '', location.pathname);
 if (pinEnlace && pinEnlace !== S.pin && !cola().length) {
   rpc('entrar', { p_pin: pinEnlace }).then(yo => { S.pin = pinEnlace; S.yo = yo; LS.set('pin', pinEnlace); LS.set('yo', yo); iniciar(); })
     .catch(e => { $('pinError').textContent = msg(e) + ' (el enlace no sirvió: escribe tu clave)'; if (S.pin && S.yo) iniciar(); });
@@ -789,9 +806,9 @@ setInterval(() => { if (S.pin && navigator.onLine) cargarCatalogo(); }, 120000);
 /* ---------- INSTALAR ---------- */
 let avisoInstalar = null;
 const yaInstalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; if (!yaInstalada()) ['btnInstalar1', 'btnInstalar2'].forEach(id => $(id).classList.remove('oculto')); });
-window.addEventListener('appinstalled', () => { avisoInstalar = null; ['btnInstalar1', 'btnInstalar2'].forEach(id => $(id).classList.add('oculto')); toast('✓ App instalada'); });
-['btnInstalar1', 'btnInstalar2'].forEach(id => $(id).onclick = async () => {
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); avisoInstalar = e; if (!yaInstalada()) ['btnInstalar1', 'btnInstalar2', 'instalarAv'].forEach(id => $(id).classList.remove('oculto')); });
+window.addEventListener('appinstalled', () => { avisoInstalar = null; ['btnInstalar1', 'btnInstalar2', 'instalarAv'].forEach(id => $(id).classList.add('oculto')); toast('✓ App instalada'); });
+['btnInstalar1', 'btnInstalar2', 'btnInstalar3'].forEach(id => $(id).onclick = async () => {
   if (avisoInstalar) { avisoInstalar.prompt(); await avisoInstalar.userChoice; avisoInstalar = null; }
   else alert('Toca los tres puntitos ⋮ de Chrome (arriba a la derecha) y luego «Instalar app» o «Agregar a pantalla principal».');
 });
