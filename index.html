@@ -479,7 +479,12 @@ window.addEventListener('online', enviarCola);
 setInterval(enviarCola, 60000);
 
 /* ---------- VENDER ---------- */
-function categorias() { return [...new Set(CAT.productos.filter(p => p.activo).map(p => p.categoria))]; }
+// Orden fijo de las categorías: churros a la izquierda, luego pastelitos y tequeños, bebidas de último.
+const ORDEN_CATS = ['Clásicos', 'Glaseados', 'Rellenos', 'Mini churros', 'Pastelitos', 'Tequeños', 'Bebidas'];
+const posCat = c => { const sin = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const i = ORDEN_CATS.findIndex(x => sin(x) === sin(c)); if (i >= 0) return i;
+  return /churro/i.test(c) ? 3.5 : /bebida|frapp|jugo|refresco/i.test(sin(c)) ? 6 : 5.5; };
+function categorias() { return [...new Set(CAT.productos.filter(p => p.activo).map(p => p.categoria))].sort((a, b) => posCat(a) - posCat(b)); }
 function pintarVender() {
   const cats = categorias(); if (!S.cat || !cats.includes(S.cat)) S.cat = cats[0];
   $('cats').innerHTML = ''; cats.forEach(c => { const b = document.createElement('button'); if (c === S.cat) b.className = 'on';
@@ -670,7 +675,7 @@ async function cargarAdmin() {
         f.appendChild(ac); }
       $('aVend').appendChild(f); });
   } catch (e) { $('aVend').textContent = msg(e); }
-  $('listaCats').innerHTML = categorias().map(c => `<option value="${esc(c)}">`).join('');
+  $('listaCats').innerHTML = [...new Set([...categorias(), 'Tequeños', 'Bebidas'])].map(c => `<option value="${esc(c)}">`).join('');
   $('aProd').innerHTML = '';
   CAT.productos.forEach(p => { const f = document.createElement('div'); f.className = 'fila';
     f.innerHTML = `<div class="n"><b></b><div class="chico"></div></div><input type="number" inputmode="decimal" step="0.01" style="width:100px;font-size:18px;padding:8px">`;
