@@ -174,6 +174,20 @@
   .rtot .u { font-size:44px; font-weight:800; line-height:1.05; margin-top:2px; }
   .rtot .b { font-size:20px; font-weight:700; opacity:.95; }
   .rtot .n { display:inline-block; margin-top:8px; background:rgba(255,255,255,.22); border-radius:20px; padding:4px 12px; font-size:14px; font-weight:800; }
+  .campana { position:relative; flex:none; background:rgba(255,255,255,.22); color:inherit; border:0; border-radius:50%; width:42px; height:42px; font-size:20px; cursor:pointer; }
+  .campana span { position:absolute; top:-4px; right:-4px; background:#e11d48; color:#fff; border-radius:10px; font-size:12px; font-weight:800; padding:1px 6px; }
+  .campana span:empty { display:none; }
+  .avi { padding:10px 12px; border-radius:12px; margin:8px 0; background:rgba(127,127,127,.1); line-height:1.35; }
+  .avi.nuevo { background:#fff4d6; color:#3a2a00; border-left:5px solid #f59e0b; }
+  .avi small { display:block; opacity:.65; margin-top:4px; font-size:12px; }
+  .ref { display:inline-block; background:#e0f2fe; color:#075985; border-radius:8px; padding:1px 7px; font-weight:800; font-size:12px; margin-top:3px; }
+  .fia { display:inline-block; background:#fde68a; color:#78350f; border-radius:8px; padding:1px 7px; font-weight:800; font-size:12px; margin-top:3px; }
+  .cli { display:flex; align-items:center; gap:10px; padding:12px; margin-bottom:8px; border-radius:var(--r); background:var(--tarj); color:var(--tarjtx); box-shadow:var(--sombra); border:var(--borde); cursor:pointer; }
+  .cli .nm { flex:1; font-weight:800; } .cli .nm small { display:block; font-weight:400; opacity:.7; font-size:12px; }
+  .cli .dd { text-align:right; font-weight:800; font-size:18px; } .cli .dd small { display:block; font-weight:400; font-size:12px; opacity:.75; }
+  .cli.pagado .dd { color:#15803d; } .cli.debe .dd { color:#dc2626; }
+  .mov { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid rgba(127,127,127,.18); } .mov .f { width:52px; font-size:12px; opacity:.75; flex:none; }
+  .mov .d { flex:1; font-size:14px; } .mov .m { font-weight:800; text-align:right; } .mov.abono .m { color:#15803d; } .mov.fiado .m { color:#dc2626; }
   .rtiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
   .rtile { background:var(--tarj); color:var(--tarjtx); border-radius:var(--r); padding:12px; box-shadow:var(--sombra); border:var(--borde); }
   .rtile .ic { font-size:26px; }
@@ -196,7 +210,7 @@
   .rventa .pg { display:inline-block; margin-top:5px; font-size:13px; font-weight:700; background:rgba(0,0,0,.06); border-radius:8px; padding:3px 8px; }
   .rventa .qn { font-size:12px; opacity:.7; margin-top:4px; }
   .rventa .mt { text-align:right; font-weight:800; font-size:18px; } .rventa .mt small { display:block; font-size:12px; font-weight:600; opacity:.7; }
-  .rventa .an { margin-top:8px; font:inherit; font-size:13px; font-weight:800; color:#b91c1c; background:none; border:1.5px solid #b91c1c; border-radius:8px; padding:4px 10px; }
+  .rventa .an, .mov .an { margin-top:8px; font:inherit; font-size:13px; font-weight:800; color:#b91c1c; background:none; border:1.5px solid #b91c1c; border-radius:8px; padding:4px 10px; }
   .rventa.anulada { opacity:.5; } .rventa.anulada b { text-decoration:line-through; }
   .btn.instalar { width:100%; margin-top:14px; background:#16a34a; color:#fff; }
   .instalarav { display:flex; align-items:center; gap:10px; background:#16a34a; color:#fff; padding:10px 14px; font-size:14px; }
@@ -234,6 +248,7 @@
   <header>
     <img class="mini" src="icono-192.png" alt="">
     <div class="izq"><div class="marca">Churrikos W&amp;A</div><div class="lema">¡Demasiado ricos!</div></div>
+    <button class="campana oculto" id="hAvisos" aria-label="Avisos">🔔<span id="hAvisosN"></span></button>
     <div class="tasa"><div id="hTasa">Tasa: —</div><div id="hQuien" style="font-size:12px;opacity:.9"></div></div>
   </header>
   <div class="aviso" id="aviso"></div>
@@ -242,6 +257,7 @@
     <button data-v="vender" class="on">Vender</button>
     <button data-v="calc">Calcular</button>
     <button data-v="resumen">Ventas</button>
+    <button data-v="fiados">Fiados</button>
     <button data-v="exist">Existencias</button>
     <button data-v="ofertas" id="navOfertas" class="oculto">Ofertas</button>
     <button data-v="admin" id="navAdmin" class="oculto">Ajustes</button>
@@ -274,7 +290,14 @@
       <input id="pagoBs" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0">
       <label>¿Cómo pagó los bolívares?</label>
       <select id="metodoBs"><option>Pago móvil</option><option>Punto de venta</option><option>Efectivo Bs</option><option>Transferencia</option></select>
+      <div id="cRefBox" class="oculto">
+        <label id="cRefLab">Código de referencia</label>
+        <input id="cRef" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="El número del papelito">
+      </div>
       <div class="tarjeta" style="margin-top:14px" id="cEstado"></div>
+      <div id="cFiarBox" class="oculto">
+        <button class="btn cafe" id="cFiar" style="width:100%">📒 Fiar lo que falta</button>
+      </div>
       <div id="cVueltoEn" class="oculto">
         <label>¿El vuelto lo das en…?</label>
         <div class="dos"><button class="btn sec" data-vu="usd">Dólares</button><button class="btn sec" data-vu="bs">Bolívares</button></div>
@@ -307,6 +330,16 @@
       <div id="rVend"></div>
       <div id="rProductos"></div>
       <div id="rLista"></div>
+    </section>
+
+    <!-- FIADOS -->
+    <section id="pFiados" class="oculto">
+      <div class="tarjeta">
+        <label style="margin-top:0">Buscar o agregar una persona</label>
+        <div class="dos"><input id="fBuscar" placeholder="Nombre" autocomplete="off"><button class="btn cafe" id="fNuevo">➕ Agregar</button></div>
+      </div>
+      <div id="fTotal"></div>
+      <div id="fLista"></div>
     </section>
 
     <!-- EXISTENCIAS -->
@@ -434,7 +467,7 @@ async function rpc(fn, args = {}) {
   if (!res.ok) { const err = new Error((data && data.message) || ('Error ' + res.status)); err.servidor = true; throw err; }
   return data;
 }
-const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo la dueña puede hacer esto', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida', CLAVE_FORMATO: 'La clave debe ser de 4 a 6 números, sin letras ni espacios', CANTIDAD_INVALIDA: 'Cantidad inválida', NO_PUEDE_BORRAR: 'Solo puedes borrar tus ventas de los últimos 15 minutos. Pídele a un dueño que la borre.', NO_EXISTE: 'Esa venta no existe', FALTAN_DATOS: 'Falta el nombre o la categoría', FOTO_GRANDE: 'La foto es muy pesada', SUBIDA: 'No se pudo subir la foto, intenta otra vez' };
+const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo la dueña puede hacer esto', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida', CLAVE_FORMATO: 'La clave debe ser de 4 a 6 números, sin letras ni espacios', CANTIDAD_INVALIDA: 'Cantidad inválida', NO_PUEDE_BORRAR: 'Solo puedes borrar tus ventas de los últimos 15 minutos. Pídele a un dueño que la borre.', NO_EXISTE: 'Esa venta no existe', FALTAN_DATOS: 'Falta el nombre o la categoría', FOTO_GRANDE: 'La foto es muy pesada', SUBIDA: 'No se pudo subir la foto, intenta otra vez', FALTA_CLIENTE: 'Falta elegir a quién se le fía' };
 const msg = e => MENSAJES[e.message] || (e.servidor ? e.message : 'Sin conexión. Intenta de nuevo.');
 
 /* ---------- ENTRADA ---------- */
@@ -591,23 +624,35 @@ function abrirCobro() {
   ver('cobrar');
   const cu = cuenta();
   $('cTotU').textContent = fU(cu.totalUsd); $('cTotB').textContent = fB(cu.totalBs);
-  $('pagoUsd').value = ''; $('pagoBs').value = ''; S.vueltoEn = 'usd';
+  $('pagoUsd').value = ''; $('pagoBs').value = ''; $('cRef').value = ''; S.vueltoEn = 'usd'; S.fiarA = null;
   calcCobro();
 }
+const REF_METODOS = { 'Punto de venta': 'Código de referencia del punto (el del papelito) — obligatorio', 'Pago móvil': 'Referencia del pago móvil (opcional)', 'Transferencia': 'Referencia de la transferencia (opcional)' };
 function calcCobro() {
   const t = tasa(), tb = totalBs();
   const pu = Number($('pagoUsd').value) || 0, pb0 = Number($('pagoBs').value) || 0;
   const difBs = r2(pu * t + pb0 - tb), dif = difBs / t;  // se cuenta en Bs para no arrastrar redondeos
+  const met = $('metodoBs').value, conRef = pb0 > 0 && REF_METODOS[met], faltaRef = pb0 > 0 && met === 'Punto de venta' && !$('cRef').value.trim();
+  $('cRefBox').classList.toggle('oculto', !conRef); if (conRef) $('cRefLab').textContent = REF_METODOS[met];
+  const falta = difBs <= -0.5;
+  if (!falta) S.fiarA = null;
   const e = $('cEstado');
-  if (pu === 0 && pb0 === 0) e.innerHTML = '<span class="chico">Escribe lo que te dieron, o toca «Todo en $» / «Todo en Bs».</span>';
-  else if (difBs <= -0.5) e.innerHTML = `<div class="mal">Falta: ${fB(-difBs)} · ${fU(-dif)}</div>`;
+  if (falta && S.fiarA) e.innerHTML = `<div class="mal">📒 Se le fían ${fU(-dif)} · ${fB(-difBs)}</div><div style="margin-top:4px">a <b>${esc(S.fiarA.nombre)}</b> · <a href="#" id="cFiarQuitar">quitar fiado</a></div>`;
+  else if (pu === 0 && pb0 === 0) e.innerHTML = '<span class="chico">Escribe lo que te dieron, o toca «Todo en $» / «Todo en Bs». Si se lo fías, toca «Fiar».</span>';
+  else if (falta) e.innerHTML = `<div class="mal">Falta: ${fB(-difBs)} · ${fU(-dif)}</div>`;
   else if (difBs >= 0.5) e.innerHTML = `<div class="ok">Vuelto: ${fU(dif)} · ${fB(difBs)}</div>`;
   else e.innerHTML = '<div class="ok">✓ Pago completo</div>';
+  if (faltaRef) e.innerHTML += '<div class="mal" style="margin-top:6px">✍️ Escribe el código del papelito del punto</div>';
+  const q = $('cFiarQuitar'); if (q) q.onclick = ev => { ev.preventDefault(); S.fiarA = null; calcCobro(); };
+  $('cFiarBox').classList.toggle('oculto', !falta || !!S.fiarA);
+  $('cFiar').textContent = pu === 0 && pb0 === 0 ? '📒 Fiar todo' : '📒 Fiar lo que falta';
   $('cVueltoEn').classList.toggle('oculto', !(difBs >= 0.5));
   document.querySelectorAll('[data-vu]').forEach(b => { b.className = 'btn ' + (b.dataset.vu === S.vueltoEn ? 'cafe' : 'sec'); });
-  $('cConfirmar').disabled = difBs <= -0.5;
+  $('cConfirmar').disabled = (falta && !S.fiarA) || faltaRef;
+  $('cConfirmar').textContent = falta && S.fiarA ? 'Guardar venta fiada' : 'Guardar venta';
 }
-$('pagoUsd').oninput = calcCobro; $('pagoBs').oninput = calcCobro;
+$('pagoUsd').oninput = calcCobro; $('pagoBs').oninput = calcCobro; $('metodoBs').onchange = calcCobro; $('cRef').oninput = calcCobro;
+$('cFiar').onclick = () => elegirCliente(c => { S.fiarA = c; calcCobro(); });
 $('todoUsd').onclick = () => { $('pagoUsd').value = totalUsd().toFixed(2); $('pagoBs').value = ''; calcCobro(); };
 $('todoBs').onclick = () => { $('pagoBs').value = totalBs().toFixed(2); $('pagoUsd').value = ''; calcCobro(); };
 document.querySelectorAll('[data-vu]').forEach(b => b.onclick = () => { S.vueltoEn = b.dataset.vu; calcCobro(); });
@@ -618,7 +663,9 @@ $('cConfirmar').onclick = async () => {
   const t = tasa(), cu = cuenta(), tu = cu.totalUsd, tb = cu.totalBs;
   let pu = Number($('pagoUsd').value) || 0, pb = Number($('pagoBs').value) || 0;
   const difBs = r2(pu * t + pb - tb);
-  if (difBs <= -0.5) return;
+  const fiado = difBs <= -0.5 && S.fiarA ? r2(-difBs / t) : 0;
+  if (difBs <= -0.5 && !fiado) return;
+  if (pb > 0 && $('metodoBs').value === 'Punto de venta' && !$('cRef').value.trim()) return toast('Falta el código del punto');
   let vueltoUsd = 0;
   if (difBs >= 0.5) {
     if (S.vueltoEn === 'usd') vueltoUsd = r2(difBs / t);   // sale de la caja de dólares
@@ -626,10 +673,13 @@ $('cConfirmar').onclick = async () => {
   }
   const venta = { id: uuid(), creado_en: new Date().toISOString(), tasa: t, total_usd: tu, total_bs: tb,
     pago_usd: r2(pu), pago_bs: r2(pb), metodo_bs: pb > 0 ? $('metodoBs').value : null, vuelto_usd: r2(vueltoUsd),
-    items: cu.ls.map(l => ({ id: l.id, nombre: l.nombre, cant: l.cant, precio_usd: l.precio_usd, precio_bs: l.precio_bs })), oferta_bs: cu.ahorro };
+    items: cu.ls.map(l => ({ id: l.id, nombre: l.nombre, cant: l.cant, precio_usd: l.precio_usd, precio_bs: l.precio_bs })), oferta_bs: cu.ahorro,
+    referencia: pb > 0 && REF_METODOS[$('metodoBs').value] ? $('cRef').value.trim() : null,
+    fiado_usd: fiado, cliente_id: fiado ? S.fiarA.id : null };
   const q = cola(); q.push(venta); LS.set('cola', q);
-  S.carrito = {}; ver('vender'); pintarVender();
-  toast('✓ Venta guardada');
+  const quien = fiado ? S.fiarA.nombre : null;
+  S.carrito = {}; S.fiarA = null; ver('vender'); pintarVender();
+  toast(fiado ? `✓ Venta guardada · fiado ${fU(fiado)} a ${quien}` : '✓ Venta guardada', 3000);
   enviarCola();
 };
 
@@ -652,15 +702,19 @@ async function cargarResumen() {
   const caja = vs.reduce((a, v) => a + +v.pago_usd - +v.vuelto_usd, 0);
   const met = {}; vs.forEach(v => { const b = +v.pago_bs; if (b > 0) { const m = v.metodo_bs || 'Bolívares'; met[m] = (met[m] || 0) + b; } else if (b < 0) met['Vuelto dado en Bs'] = (met['Vuelto dado en Bs'] || 0) + b; });
   const bsTot = Object.values(met).reduce((a, b) => a + b, 0);
+  const fiadoTot = vs.reduce((a, v) => a + +(v.fiado_usd || 0), 0), abs = r.abonos || [];
+  const abU = abs.reduce((a, x) => a + +x.monto_usd, 0);
   const dia = f === hoyStr() ? 'hoy' : f === hoyStr(1) ? 'ayer' : 'el ' + new Date(f + 'T12:00:00').toLocaleDateString('es-VE', { day: 'numeric', month: 'long' });
   const pend = cola().length ? `<div class="tarjeta mal" style="margin-bottom:10px">⏳ ${cola().length} venta(s) de este teléfono todavía no se enviaron y no salen aquí.</div>` : '';
   $('rTotales').innerHTML = pend + `<div class="rtot"><div class="et">Vendido ${esc(dia)}</div><div class="u">${fU(totU)}</div><div class="b">${fB(totB)}</div><div class="n">🧾 ${vs.length} venta${vs.length === 1 ? '' : 's'}</div></div>
     <div class="rtiles">
       <div class="rtile"><div class="ic">💵</div><div class="et">Dólares en la caja</div><div class="v">${fU(caja)}</div><div class="det">Efectivo, ya restado el vuelto</div></div>
       <div class="rtile"><div class="ic">📱</div><div class="et">Bolívares (neto)</div><div class="v">${fB(bsTot)}</div><div class="det">${Object.entries(met).sort((x, y) => y[1] - x[1]).map(([m, b]) => esc(m) + ': ' + fB(b)).join('<br>') || 'Nada en bolívares'}</div></div>
+      ${fiadoTot > 0 ? `<div class="rtile"><div class="ic">📒</div><div class="et">Fiado ${esc(dia)}</div><div class="v">${fU(fiadoTot)}</div><div class="det">Vendido pero todavía no pagado</div></div>` : ''}
+      ${abs.length ? `<div class="rtile"><div class="ic">🤝</div><div class="et">Pagos de fiados</div><div class="v">${fU(abU)}</div><div class="det">${abs.map(a => esc(a.cliente) + ': ' + fU(a.monto_usd) + (a.metodo ? ' (' + esc(a.metodo) + (a.referencia ? ' ref ' + esc(a.referencia) : '') + ')' : '')).join('<br>')}</div></div>` : ''}
     </div>`;
-  if (r.por_vendedor.length > 1 || (S.yo.es_admin && r.por_vendedor.length)) {
-    $('rVend').innerHTML = '<div class="rsec">Por vendedor</div>' + r.por_vendedor.map(v => `<div class="rvend"><div class="av">${esc((v.nombre || '?').trim()[0].toUpperCase())}</div><div class="nm">${esc(v.nombre)}<small>${v.ventas} venta${v.ventas == 1 ? '' : 's'} · caja ${fU(v.recibido_usd)}</small></div><div class="tt">${fU(v.total_usd)}<small>${fB(v.total_bs)}</small></div></div>`).join('');
+  if (r.por_vendedor.length) {
+    $('rVend').innerHTML = '<div class="rsec">Por vendedor</div>' + r.por_vendedor.map(v => `<div class="rvend"><div class="av">${esc((v.nombre || '?').trim()[0].toUpperCase())}</div><div class="nm">${esc(v.nombre)}<small>${v.ventas} venta${v.ventas == 1 ? '' : 's'} · caja ${fU(v.recibido_usd)}${+v.fiado_usd > 0 ? ' · fiado ' + fU(v.fiado_usd) : ''}</small></div><div class="tt">${fU(v.total_usd)}<small>${fB(v.total_bs)}</small></div></div>`).join('');
   }
   const prods = {}; vs.forEach(v => v.items.forEach(i => { prods[i.nombre] = (prods[i.nombre] || 0) + i.cant; }));
   const top = Object.entries(prods).sort((a, b) => b[1] - a[1]);
@@ -671,7 +725,7 @@ async function cargarResumen() {
     const [hh, ap] = new Date(v.hora).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }).split(/\s(.+)/);
     const pago = [v.pago_usd > 0 ? '💵 ' + fU(v.pago_usd) + ' efectivo' : '', v.pago_bs > 0 ? '📱 ' + fB(v.pago_bs) + ' ' + (v.metodo_bs || '') : ''].filter(Boolean).join(' + ') + (v.pago_bs < 0 ? ' · vuelto ' + fB(-v.pago_bs) : '');
     d.innerHTML = `<div class="hr">${esc(hh)}<small>${esc(ap || '')}</small></div>
-      <div class="dt">${v.items.map(i => `<b>${i.cant}× ${esc(i.nombre)}</b>`).join('')}<div class="pg">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}</div><div class="qn">👤 ${esc(v.vendedor)}${v.anulada ? ' · BORRADA' + (v.anulada_por ? ' por ' + esc(v.anulada_por) : '') : ''}</div></div>
+      <div class="dt">${v.items.map(i => `<b>${i.cant}× ${esc(i.nombre)}</b>`).join('')}${pago || v.vuelto_usd > 0 ? `<div class="pg">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}</div>` : ''}${v.referencia ? `<span class="ref">🧾 Ref. ${esc(v.referencia)}</span> ` : ''}${+v.fiado_usd > 0 ? `<span class="fia">📒 Fiado ${fU(v.fiado_usd)} a ${esc(v.cliente || '?')}</span>` : ''}<div class="qn">👤 ${esc(v.vendedor)}${v.anulada ? ' · BORRADA' + (v.anulada_por ? ' por ' + esc(v.anulada_por) : '') : ''}</div></div>
       <div class="mt">${fU(v.total_usd)}<small>${fB(v.total_bs)}</small></div>`;
     if (v.puede_borrar ?? (S.yo.es_admin && !v.anulada)) { const b = document.createElement('button'); b.className = 'an'; b.textContent = '🗑 Borrar';
       b.onclick = async () => {
@@ -1045,8 +1099,134 @@ function mostrarCompartir(nombre, pin) {
 }
 $('aCompartirApp').onclick = () => abrirWhatsApp(`App de ventas de Churrikos W&A 🍩\nÁbrela en Chrome: ${URL_APP}\nTres puntitos ⋮ → «Agregar a pantalla principal».`);
 
+/* ---------- FIADOS ---------- */
+const fFecha = h => new Date(h).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' });
+async function cargarClientes() {
+  try { const cs = await rpc('clientes_lista', { p_pin: S.pin }); LS.set('clientes', cs); return cs; }
+  catch (e) { return LS.get('clientes', []); }
+}
+async function crearCliente(nombre) {
+  nombre = (nombre || '').trim(); if (!nombre) { toast('Escribe el nombre'); return null; }
+  try { const r = await rpc('guardar_cliente', { p_pin: S.pin, p: { nombre } }); await cargarClientes(); return { id: r.id, nombre }; }
+  catch (e) { toast(msg(e)); return null; }
+}
+function elegirCliente(alElegir) {
+  const h = abrirHoja(`<h3 style="margin-top:0">📒 ¿A quién le fías?</h3>
+    <input id="ecBuscar" placeholder="Escribe el nombre" autocomplete="off">
+    <div id="ecLista" style="margin-top:10px"></div>`);
+  const pintar = cs => {
+    const q = h.querySelector('#ecBuscar').value.trim(), sin = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const lis = cs.filter(c => !q || sin(c.nombre).includes(sin(q)));
+    const exacto = cs.some(c => sin(c.nombre) === sin(q));
+    h.querySelector('#ecLista').innerHTML = '';
+    if (q && !exacto) { const b = document.createElement('button'); b.className = 'btn cafe'; b.style.width = '100%'; b.style.marginBottom = '8px'; b.textContent = '➕ Nueva persona: ' + q;
+      b.onclick = async () => { const c = await crearCliente(q); if (c) { cerrarHoja(); alElegir(c); } }; h.querySelector('#ecLista').appendChild(b); }
+    lis.forEach(c => { const d = document.createElement('div'); d.className = 'cli ' + (+c.deuda > 0 ? 'debe' : 'pagado');
+      d.innerHTML = `<div class="nm"></div><div class="dd">${+c.deuda > 0 ? 'debe ' + fU(c.deuda) : 'al día'}</div>`; d.querySelector('.nm').textContent = c.nombre;
+      d.onclick = () => { cerrarHoja(); alElegir({ id: c.id, nombre: c.nombre }); }; h.querySelector('#ecLista').appendChild(d); });
+    if (!q && !cs.length) h.querySelector('#ecLista').innerHTML = '<p class="chico">Todavía no hay nadie. Escribe el nombre arriba para agregarlo.</p>';
+  };
+  let cs = LS.get('clientes', []); pintar(cs);
+  h.querySelector('#ecBuscar').oninput = () => pintar(cs);
+  cargarClientes().then(x => { cs = x; pintar(cs); });
+  setTimeout(() => h.querySelector('#ecBuscar').focus(), 200);
+}
+async function pintarFiados() {
+  const sin = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const pintar = cs => {
+    const q = $('fBuscar').value.trim(), lis = cs.filter(c => !q || sin(c.nombre).includes(sin(q)));
+    const total = cs.reduce((a, c) => a + Math.max(0, +c.deuda), 0), n = cs.filter(c => +c.deuda > 0).length;
+    $('fTotal').innerHTML = `<div class="rtot"><div class="et">Te deben en total</div><div class="u">${fU(total)}</div><div class="b">${fB(total * tasa())}</div><div class="n">📒 ${n} persona${n === 1 ? '' : 's'} con deuda</div></div>`;
+    $('fLista').innerHTML = lis.length ? '' : '<p class="chico">No hay nadie con ese nombre. Toca «Agregar».</p>';
+    lis.forEach(c => { const d = document.createElement('div'); d.className = 'cli ' + (+c.deuda > 0 ? 'debe' : 'pagado');
+      d.innerHTML = `<div class="nm"><span></span><small>${c.ultimo ? 'último movimiento ' + fFecha(c.ultimo) : 'sin movimientos'}</small></div><div class="dd">${+c.deuda > 0 ? fU(c.deuda) : '✓ al día'}<small>${+c.deuda > 0 ? fB(c.deuda * tasa()) : ''}</small></div>`;
+      d.querySelector('span').textContent = c.nombre; d.onclick = () => abrirCuenta(c.id); $('fLista').appendChild(d); });
+  };
+  pintar(LS.get('clientes', [])); $('fBuscar').oninput = () => pintar(LS.get('clientes', []));
+  pintar(await cargarClientes());
+}
+$('fNuevo').onclick = async () => { const c = await crearCliente($('fBuscar').value); if (c) { $('fBuscar').value = ''; toast('Agregado: ' + c.nombre); pintarFiados(); } };
+function textoCuenta(r) {
+  const t = tasa(), lin = r.movs.map(m => m.tipo === 'fiado'
+    ? `• ${fFecha(m.hora)}: ${(m.items || []).map(i => i.cant + '× ' + i.nombre).join(', ')} → ${fU(m.monto_usd)}`
+    : `• ${fFecha(m.hora)}: pagaste ${fU(m.monto_usd)} ✅`);
+  return `Hola ${r.cliente.nombre} 👋 Esta es tu cuenta en Churrikos W&A 🍩\n\n${lin.join('\n')}\n\n*TOTAL A PAGAR: ${fU(r.deuda)}*${t ? ` (${fB(r.deuda * t)} a la tasa BCV de hoy)` : ''}\n\n¡Gracias por tu compra! 🙌`;
+}
+async function abrirCuenta(id) {
+  const h = abrirHoja('<p class="chico">Cargando cuenta…</p>');
+  let r; try { r = await rpc('cuenta_cliente', { p_pin: S.pin, p_id: id }); } catch (e) { h.innerHTML = `<p class="mal">${esc(msg(e))}</p>`; return; }
+  const deb = +r.deuda;
+  h.innerHTML = `<h3 style="margin:0 0 4px">📒 ${esc(r.cliente.nombre)}</h3>
+    <div class="rtot"><div class="et">${deb > 0 ? 'Debe' : 'Está al día'}</div><div class="u">${fU(Math.max(0, deb))}</div><div class="b">${fB(Math.max(0, deb) * tasa())}</div></div>
+    <div class="dos" style="margin:10px 0;align-items:end"><button class="btn" id="ccPagar">🤝 Registrar pago</button><button class="btn wa" id="ccEnviar">📤 Enviar cuenta</button></div>
+    <div id="ccPago"></div>
+    <div class="rsec">Movimientos</div><div id="ccMovs"></div>`;
+  const ms = h.querySelector('#ccMovs');
+  if (!r.movs.length) ms.innerHTML = '<p class="chico">Sin movimientos.</p>';
+  r.movs.slice().reverse().forEach(m => { const d = document.createElement('div'); d.className = 'mov ' + m.tipo;
+    d.innerHTML = `<div class="f">${fFecha(m.hora)}</div><div class="d">${m.tipo === 'fiado' ? (m.items || []).map(i => esc(i.cant + '× ' + i.nombre)).join(', ') + `<div class="chico">fió ${esc(m.vendedor)}${+m.monto_usd < +m.total_usd ? ' · pagó una parte, se fió ' + fU(m.monto_usd) : ''}</div>` : `Pago${m.metodo ? ' (' + esc(m.metodo) + ')' : ''}${m.referencia ? ' <span class="ref">Ref. ' + esc(m.referencia) + '</span>' : ''}<div class="chico">recibió ${esc(m.vendedor || '')}</div>`}</div><div class="m">${m.tipo === 'fiado' ? '+' : '−'}${fU(m.monto_usd)}</div>`;
+    if (m.tipo === 'abono' && S.yo.es_admin) { const b = document.createElement('button'); b.className = 'an'; b.textContent = '🗑'; b.title = 'Borrar este pago';
+      b.onclick = async () => { if (!confirm('¿Borrar este pago de ' + fU(m.monto_usd) + '? La deuda vuelve a subir.')) return; try { await rpc('anular_abono', { p_pin: S.pin, p_id: m.id }); toast('Pago borrado'); abrirCuenta(id); cargarClientes(); } catch (e) { toast(msg(e)); } };
+      d.querySelector('.m').appendChild(document.createElement('br')); d.querySelector('.m').appendChild(b); }
+    ms.appendChild(d); });
+  h.querySelector('#ccEnviar').onclick = () => {
+    const txt = textoCuenta(r), tel = (r.cliente.telefono || '').replace(/\D/g, '');
+    if (tel) window.open('https://wa.me/' + (tel.startsWith('0') ? '58' + tel.slice(1) : tel) + '?text=' + encodeURIComponent(txt), '_blank'); else abrirWhatsApp(txt);
+  };
+  h.querySelector('#ccPagar').onclick = () => {
+    const p = h.querySelector('#ccPago');
+    p.innerHTML = `<div class="tarjeta"><label style="margin-top:0">¿Cuánto pagó en dólares?</label><input id="abU" type="number" inputmode="decimal" step="0.01" placeholder="0">
+      <label>¿Cuánto pagó en bolívares?</label><input id="abB" type="number" inputmode="decimal" step="0.01" placeholder="0">
+      <label>¿Cómo pagó los bolívares?</label><select id="abM"><option>Pago móvil</option><option>Punto de venta</option><option>Efectivo Bs</option><option>Transferencia</option></select>
+      <label>Código de referencia (si tiene)</label><input id="abR" inputmode="numeric" maxlength="30">
+      <div class="dos" style="margin-top:8px"><button class="btn sec" id="abTodo">Pagó todo (${fU(Math.max(0, deb))})</button><button class="btn" id="abOk">Guardar pago</button></div>
+      <div class="chico" id="abEq" style="margin-top:6px"></div></div>`;
+    const eq = () => { const u = (Number(p.querySelector('#abU').value) || 0) + (Number(p.querySelector('#abB').value) || 0) / tasa(); p.querySelector('#abEq').textContent = u ? 'Se le descuentan ' + fU(u) + ' de la deuda.' : ''; return r2(u); };
+    p.querySelector('#abU').oninput = eq; p.querySelector('#abB').oninput = eq;
+    p.querySelector('#abTodo').onclick = () => { p.querySelector('#abU').value = Math.max(0, deb).toFixed(2); p.querySelector('#abB').value = ''; eq(); };
+    p.querySelector('#abOk').onclick = async () => {
+      const u = eq(), pb = Number(p.querySelector('#abB').value) || 0; if (!(u > 0)) return toast('Escribe cuánto pagó');
+      if (pb > 0 && p.querySelector('#abM').value === 'Punto de venta' && !p.querySelector('#abR').value.trim()) return toast('Falta el código del punto');
+      try { await rpc('registrar_abono', { p_pin: S.pin, p: { id: uuid(), cliente_id: id, monto_usd: u, pago_usd: Number(p.querySelector('#abU').value) || 0, pago_bs: pb,
+          metodo: pb > 0 ? p.querySelector('#abM').value : 'Efectivo $', referencia: p.querySelector('#abR').value.trim(), tasa: tasa() } });
+        toast('✓ Pago guardado'); abrirCuenta(id); cargarClientes().then(() => { if (!$('pFiados').classList.contains('oculto')) pintarFiados(); }); }
+      catch (e) { toast(msg(e)); } };
+    p.scrollIntoView({ behavior: 'smooth' });
+  };
+}
+
+/* ---------- AVISOS (solo dueños) ---------- */
+async function cargarAvisos() {
+  if (!S.yo || !S.yo.es_admin) return;
+  let as; try { as = await rpc('avisos_lista', { p_pin: S.pin }); } catch { return; }
+  LS.set('avisos', as);
+  const nuevos = as.filter(a => !a.leido);
+  $('hAvisosN').textContent = nuevos.length ? (nuevos.length > 9 ? '9+' : nuevos.length) : '';
+  // notificación del teléfono para lo que llegó y no se había mostrado
+  const vistos = new Set(LS.get('avisosVistos', []));
+  const sinMostrar = nuevos.filter(a => !vistos.has(a.id));
+  if (sinMostrar.length && 'Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
+    const reg = await navigator.serviceWorker.ready.catch(() => null);
+    sinMostrar.slice(0, 3).forEach(a => reg && reg.showNotification('Churrikos W&A', { body: a.texto, icon: 'icono-192.png', tag: 'aviso-' + a.id }));
+  }
+  LS.set('avisosVistos', [...vistos, ...sinMostrar.map(a => a.id)].slice(-200));
+}
+$('hAvisos').onclick = async () => {
+  const as = LS.get('avisos', []);
+  const h = abrirHoja(`<h3 style="margin-top:0">🔔 Avisos</h3>
+    ${'Notification' in window && Notification.permission !== 'granted' ? '<button class="btn cafe" id="avPermiso" style="width:100%;margin-bottom:8px">📲 Que también suenen en el teléfono</button>' : ''}
+    <div id="avLista">${as.length ? '' : '<p class="chico">No hay avisos.</p>'}</div>`);
+  as.forEach(a => { const d = document.createElement('div'); d.className = 'avi' + (a.leido ? '' : ' nuevo');
+    d.innerHTML = `<span></span><small>${new Date(a.hora).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small>`;
+    d.querySelector('span').textContent = a.texto;
+    if (a.cliente_id) { d.style.cursor = 'pointer'; d.onclick = () => abrirCuenta(a.cliente_id); }
+    h.querySelector('#avLista').appendChild(d); });
+  const pb = h.querySelector('#avPermiso'); if (pb) pb.onclick = async () => { const r = await Notification.requestPermission(); toast(r === 'granted' ? '✓ Listo' : 'No se activó'); pb.remove(); };
+  try { await rpc('avisos_leer', { p_pin: S.pin }); $('hAvisosN').textContent = ''; LS.set('avisos', as.map(a => ({ ...a, leido: true }))); } catch {}
+};
+
 /* ---------- NAVEGACIÓN ---------- */
-const PANELES = { vender: 'pVender', cobrar: 'pCobrar', calc: 'pCalc', resumen: 'pResumen', exist: 'pExist', ofertas: 'pOfertas', admin: 'pAdmin' };
+const PANELES = { vender: 'pVender', cobrar: 'pCobrar', calc: 'pCalc', resumen: 'pResumen', fiados: 'pFiados', exist: 'pExist', ofertas: 'pOfertas', admin: 'pAdmin' };
 function ver(v) {
   Object.entries(PANELES).forEach(([k, id]) => $(id).classList.toggle('oculto', k !== v));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v || (v === 'cobrar' && b.dataset.v === 'vender')));
@@ -1055,6 +1235,7 @@ function ver(v) {
   if (v === 'admin') cargarAdmin();
   if (v === 'ofertas') pintarPanelOfertas();
   if (v === 'exist') pintarExist();
+  if (v === 'fiados') pintarFiados();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => ver(b.dataset.v));
 function pintarTodo() { pintarTasa(); pintarVender(); avisoCola(); if (!$('pExist').classList.contains('oculto')) pintarExist(); }
@@ -1064,7 +1245,8 @@ function iniciar() {
   $('hQuien').textContent = S.yo.nombre;
   $('navAdmin').classList.toggle('oculto', !S.yo.es_admin);
   $('navOfertas').classList.toggle('oculto', !S.yo.es_admin);
-  pintarTodo(); cargarCatalogo(); enviarCola(); ver('vender');
+  $('hAvisos').classList.toggle('oculto', !S.yo.es_admin);
+  pintarTodo(); cargarCatalogo(); enviarCola(); cargarAvisos(); cargarClientes(); ver('vender');
 }
 const pinEnlace = (location.hash.match(/^#c=(\d{4,6})$/) || [])[1] || ((new URLSearchParams(location.search).get('c') || '').match(/^\d{4,6}$/) || [])[0];
 if (pinEnlace) history.replaceState(null, '', location.pathname);
@@ -1072,7 +1254,8 @@ if (pinEnlace && pinEnlace !== S.pin && !cola().length) {
   rpc('entrar', { p_pin: pinEnlace }).then(yo => { S.pin = pinEnlace; S.yo = yo; LS.set('pin', pinEnlace); LS.set('yo', yo); iniciar(); })
     .catch(e => { $('pinError').textContent = msg(e) + ' (el enlace no sirvió: escribe tu clave)'; if (S.pin && S.yo) iniciar(); });
 } else if (S.pin && S.yo) iniciar();
-setInterval(() => { if (S.pin && navigator.onLine) cargarCatalogo(); }, 120000);
+setInterval(() => { if (S.pin && navigator.onLine) { cargarCatalogo(); cargarAvisos(); } }, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.pin) cargarAvisos(); });
 /* ---------- INSTALAR ---------- */
 let avisoInstalar = null;
 const yaInstalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
