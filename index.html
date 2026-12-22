@@ -210,6 +210,7 @@
   .rventa .pg { display:inline-block; margin-top:5px; font-size:13px; font-weight:700; background:rgba(0,0,0,.06); border-radius:8px; padding:3px 8px; }
   .rventa .qn { font-size:12px; opacity:.7; margin-top:4px; }
   .rventa .mt { text-align:right; font-weight:800; font-size:18px; } .rventa .mt small { display:block; font-size:12px; font-weight:600; opacity:.7; }
+  .rventa .an.ed { color:#1d4ed8; border-color:#1d4ed8; }
   .rventa .an, .mov .an { margin-top:8px; font:inherit; font-size:13px; font-weight:800; color:#b91c1c; background:none; border:1.5px solid #b91c1c; border-radius:8px; padding:4px 10px; }
   .rventa.anulada { opacity:.5; } .rventa.anulada b { text-decoration:line-through; }
   .btn.instalar { width:100%; margin-top:14px; background:#16a34a; color:#fff; }
@@ -467,7 +468,7 @@ async function rpc(fn, args = {}) {
   if (!res.ok) { const err = new Error((data && data.message) || ('Error ' + res.status)); err.servidor = true; throw err; }
   return data;
 }
-const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo la dueña puede hacer esto', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida', CLAVE_FORMATO: 'La clave debe ser de 4 a 6 números, sin letras ni espacios', CANTIDAD_INVALIDA: 'Cantidad inválida', NO_PUEDE_BORRAR: 'Solo puedes borrar tus ventas de los últimos 15 minutos. Pídele a un dueño que la borre.', NO_EXISTE: 'Esa venta no existe', FALTAN_DATOS: 'Falta el nombre o la categoría', FOTO_GRANDE: 'La foto es muy pesada', SUBIDA: 'No se pudo subir la foto, intenta otra vez', FALTA_CLIENTE: 'Falta elegir a quién se le fía' };
+const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo los dueños pueden cambiar el cobro', SOLO_SUYA: 'Solo puedes corregir tus propias ventas', VENTA_BORRADA: 'Esa venta está borrada', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida', CLAVE_FORMATO: 'La clave debe ser de 4 a 6 números, sin letras ni espacios', CANTIDAD_INVALIDA: 'Cantidad inválida', NO_PUEDE_BORRAR: 'Solo puedes borrar tus ventas de los últimos 15 minutos. Pídele a un dueño que la borre.', NO_EXISTE: 'Esa venta no existe', FALTAN_DATOS: 'Falta el nombre o la categoría', FOTO_GRANDE: 'La foto es muy pesada', SUBIDA: 'No se pudo subir la foto, intenta otra vez', FALTA_CLIENTE: 'Falta elegir a quién se le fía' };
 const msg = e => MENSAJES[e.message] || (e.servidor ? e.message : 'Sin conexión. Intenta de nuevo.');
 
 /* ---------- ENTRADA ---------- */
@@ -627,12 +628,12 @@ function abrirCobro() {
   $('pagoUsd').value = ''; $('pagoBs').value = ''; $('cRef').value = ''; S.vueltoEn = 'usd'; S.fiarA = null;
   calcCobro();
 }
-const REF_METODOS = { 'Punto de venta': 'Código de referencia del punto (el del papelito) — obligatorio', 'Pago móvil': 'Referencia del pago móvil (opcional)', 'Transferencia': 'Referencia de la transferencia (opcional)' };
+const REF_METODOS = { 'Punto de venta': 'Código del papelito del punto (si no lo tienes ahora, lo pones después en Ventas)', 'Pago móvil': 'Referencia del pago móvil (opcional)', 'Transferencia': 'Referencia de la transferencia (opcional)' };
 function calcCobro() {
   const t = tasa(), tb = totalBs();
   const pu = Number($('pagoUsd').value) || 0, pb0 = Number($('pagoBs').value) || 0;
   const difBs = r2(pu * t + pb0 - tb), dif = difBs / t;  // se cuenta en Bs para no arrastrar redondeos
-  const met = $('metodoBs').value, conRef = pb0 > 0 && REF_METODOS[met], faltaRef = pb0 > 0 && met === 'Punto de venta' && !$('cRef').value.trim();
+  const met = $('metodoBs').value, conRef = pb0 > 0 && REF_METODOS[met], faltaRef = false;
   $('cRefBox').classList.toggle('oculto', !conRef); if (conRef) $('cRefLab').textContent = REF_METODOS[met];
   const falta = difBs <= -0.5;
   if (!falta) S.fiarA = null;
@@ -642,7 +643,6 @@ function calcCobro() {
   else if (falta) e.innerHTML = `<div class="mal">Falta: ${fB(-difBs)} · ${fU(-dif)}</div>`;
   else if (difBs >= 0.5) e.innerHTML = `<div class="ok">Vuelto: ${fU(dif)} · ${fB(difBs)}</div>`;
   else e.innerHTML = '<div class="ok">✓ Pago completo</div>';
-  if (faltaRef) e.innerHTML += '<div class="mal" style="margin-top:6px">✍️ Escribe el código del papelito del punto</div>';
   const q = $('cFiarQuitar'); if (q) q.onclick = ev => { ev.preventDefault(); S.fiarA = null; calcCobro(); };
   $('cFiarBox').classList.toggle('oculto', !falta || !!S.fiarA);
   $('cFiar').textContent = pu === 0 && pb0 === 0 ? '📒 Fiar todo' : '📒 Fiar lo que falta';
@@ -665,7 +665,6 @@ $('cConfirmar').onclick = async () => {
   const difBs = r2(pu * t + pb - tb);
   const fiado = difBs <= -0.5 && S.fiarA ? r2(-difBs / t) : 0;
   if (difBs <= -0.5 && !fiado) return;
-  if (pb > 0 && $('metodoBs').value === 'Punto de venta' && !$('cRef').value.trim()) return toast('Falta el código del punto');
   let vueltoUsd = 0;
   if (difBs >= 0.5) {
     if (S.vueltoEn === 'usd') vueltoUsd = r2(difBs / t);   // sale de la caja de dólares
@@ -725,8 +724,11 @@ async function cargarResumen() {
     const [hh, ap] = new Date(v.hora).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }).split(/\s(.+)/);
     const pago = [v.pago_usd > 0 ? '💵 ' + fU(v.pago_usd) + ' efectivo' : '', v.pago_bs > 0 ? '📱 ' + fB(v.pago_bs) + ' ' + (v.metodo_bs || '') : ''].filter(Boolean).join(' + ') + (v.pago_bs < 0 ? ' · vuelto ' + fB(-v.pago_bs) : '');
     d.innerHTML = `<div class="hr">${esc(hh)}<small>${esc(ap || '')}</small></div>
-      <div class="dt">${v.items.map(i => `<b>${i.cant}× ${esc(i.nombre)}</b>`).join('')}${pago || v.vuelto_usd > 0 ? `<div class="pg">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}</div>` : ''}${v.referencia ? `<span class="ref">🧾 Ref. ${esc(v.referencia)}</span> ` : ''}${+v.fiado_usd > 0 ? `<span class="fia">📒 Fiado ${fU(v.fiado_usd)} a ${esc(v.cliente || '?')}</span>` : ''}<div class="qn">👤 ${esc(v.vendedor)}${v.anulada ? ' · BORRADA' + (v.anulada_por ? ' por ' + esc(v.anulada_por) : '') : ''}</div></div>
+      <div class="dt">${v.items.map(i => `<b>${i.cant}× ${esc(i.nombre)}</b>`).join('')}${pago || v.vuelto_usd > 0 ? `<div class="pg">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}</div>` : ''}${v.referencia ? `<span class="ref">🧾 Ref. ${esc(v.referencia)}</span> ` : ''}${+v.fiado_usd > 0 ? `<span class="fia">📒 Fiado ${fU(v.fiado_usd)} a ${esc(v.cliente || '?')}</span>` : ''}${!v.anulada && v.metodo_bs === 'Punto de venta' && +v.pago_bs > 0 && !v.referencia ? '<span class="fia" style="background:#fee2e2;color:#991b1b">⚠️ Falta el código del punto</span>' : ''}<div class="qn">👤 ${esc(v.vendedor)}${v.editada_por ? ' · ✏️ corregida por ' + esc(v.editada_por) : ''}${v.anulada ? ' · BORRADA' + (v.anulada_por ? ' por ' + esc(v.anulada_por) : '') : ''}</div></div>
       <div class="mt">${fU(v.total_usd)}<small>${fB(v.total_bs)}</small></div>`;
+    if (!v.anulada && (S.yo.es_admin || v.vendedor_id === S.yo.id)) { const b = document.createElement('button'); b.className = 'an ed';
+      b.textContent = S.yo.es_admin ? '✏️ Corregir' : '✍️ Código'; b.onclick = () => editarVenta(v);
+      d.querySelector('.mt').appendChild(document.createElement('br')); d.querySelector('.mt').appendChild(b); }
     if (v.puede_borrar ?? (S.yo.es_admin && !v.anulada)) { const b = document.createElement('button'); b.className = 'an'; b.textContent = '🗑 Borrar';
       b.onclick = async () => {
         const det = v.items.map(i => i.cant + '× ' + i.nombre).join(', ');
@@ -1099,6 +1101,38 @@ function mostrarCompartir(nombre, pin) {
 }
 $('aCompartirApp').onclick = () => abrirWhatsApp(`App de ventas de Churrikos W&A 🍩\nÁbrela en Chrome: ${URL_APP}\nTres puntitos ⋮ → «Agregar a pantalla principal».`);
 
+/* ---------- CORREGIR UNA VENTA ---------- */
+function editarVenta(v) {
+  const adm = S.yo.es_admin, mets = ['Pago móvil', 'Punto de venta', 'Efectivo Bs', 'Transferencia'];
+  const h = abrirHoja(`<h3 style="margin-top:0">${adm ? '✏️ Corregir venta' : '✍️ Código del punto'}</h3>
+    <div class="chico">${v.items.map(i => esc(i.cant + '× ' + i.nombre)).join(', ')} · ${esc(v.vendedor)} · ${new Date(v.hora).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+    <div class="rtot" style="margin-top:10px"><div class="et">Total de la venta</div><div class="u" style="font-size:34px">${fU(v.total_usd)}</div><div class="b">${fB(v.total_bs)}</div></div>
+    ${adm ? `<div class="dos"><button class="btn cafe" id="evUsd">Fue todo en $</button><button class="btn cafe" id="evBs">Fue todo en Bs</button></div>
+    <label>Recibido en dólares (efectivo)</label><input id="evPU" type="number" inputmode="decimal" step="0.01" value="${+v.pago_usd || ''}" placeholder="0">
+    <label>Recibido en bolívares</label><input id="evPB" type="number" inputmode="decimal" step="0.01" value="${+v.pago_bs || ''}" placeholder="0">
+    <label>¿Cómo pagó los bolívares?</label><select id="evM">${mets.map(m => `<option${m === v.metodo_bs ? ' selected' : ''}>${m}</option>`).join('')}</select>
+    <label>Vuelto que se dio en dólares</label><input id="evV" type="number" inputmode="decimal" step="0.01" value="${+v.vuelto_usd || ''}" placeholder="0">` : ''}
+    <label>Código de referencia (papelito del punto / pago móvil)</label><input id="evR" inputmode="numeric" maxlength="30" value="${esc(v.referencia || '')}">
+    <div id="evCuadre" style="margin-top:10px"></div>
+    <button class="btn" id="evOk" style="width:100%;margin-top:12px">Guardar corrección</button>`);
+  const t = +v.tasa || tasa(), num = id => Number(h.querySelector(id).value) || 0;
+  const cuadre = () => { if (!adm) return;
+    const dif = r2(num('#evPU') - num('#evV') + num('#evPB') / t + (+v.fiado_usd || 0) - v.total_usd);
+    h.querySelector('#evCuadre').innerHTML = Math.abs(dif) < 0.01 ? '<div class="ok">✓ Cuadra con el total</div>' : dif < 0 ? `<div class="mal">Faltan ${fU(-dif)} para el total</div>` : `<div class="mal">Sobran ${fU(dif)} (¿falta anotar el vuelto?)</div>`; };
+  if (adm) {
+    ['#evPU', '#evPB', '#evV'].forEach(id => h.querySelector(id).oninput = cuadre);
+    const resto = r2(+v.total_usd - (+v.fiado_usd || 0));
+    h.querySelector('#evUsd').onclick = () => { h.querySelector('#evPU').value = resto.toFixed(2); h.querySelector('#evPB').value = ''; h.querySelector('#evV').value = ''; cuadre(); };
+    h.querySelector('#evBs').onclick = () => { h.querySelector('#evPB').value = r2(resto * t).toFixed(2); h.querySelector('#evPU').value = ''; h.querySelector('#evV').value = ''; cuadre(); };
+    cuadre();
+  }
+  h.querySelector('#evOk').onclick = async () => {
+    const p = { referencia: h.querySelector('#evR').value.trim() };
+    if (adm) { p.pago_usd = r2(num('#evPU')); p.pago_bs = r2(num('#evPB')); p.metodo_bs = p.pago_bs !== 0 ? h.querySelector('#evM').value : ''; p.vuelto_usd = r2(num('#evV')); }
+    try { await rpc('editar_venta', { p_pin: S.pin, p_id: v.id, p }); cerrarHoja(); toast('✓ Venta corregida'); cargarResumen(); } catch (e) { toast(msg(e)); }
+  };
+}
+
 /* ---------- FIADOS ---------- */
 const fFecha = h => new Date(h).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' });
 async function cargarClientes() {
@@ -1186,7 +1220,6 @@ async function abrirCuenta(id) {
     p.querySelector('#abTodo').onclick = () => { p.querySelector('#abU').value = Math.max(0, deb).toFixed(2); p.querySelector('#abB').value = ''; eq(); };
     p.querySelector('#abOk').onclick = async () => {
       const u = eq(), pb = Number(p.querySelector('#abB').value) || 0; if (!(u > 0)) return toast('Escribe cuánto pagó');
-      if (pb > 0 && p.querySelector('#abM').value === 'Punto de venta' && !p.querySelector('#abR').value.trim()) return toast('Falta el código del punto');
       try { await rpc('registrar_abono', { p_pin: S.pin, p: { id: uuid(), cliente_id: id, monto_usd: u, pago_usd: Number(p.querySelector('#abU').value) || 0, pago_bs: pb,
           metodo: pb > 0 ? p.querySelector('#abM').value : 'Efectivo $', referencia: p.querySelector('#abR').value.trim(), tasa: tasa() } });
         toast('✓ Pago guardado'); abrirCuenta(id); cargarClientes().then(() => { if (!$('pFiados').classList.contains('oculto')) pintarFiados(); }); }
