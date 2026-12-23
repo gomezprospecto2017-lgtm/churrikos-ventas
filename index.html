@@ -540,7 +540,7 @@ setInterval(enviarCola, 60000);
 
 /* ---------- VENDER ---------- */
 // Orden fijo de las categorías: churros a la izquierda, luego pastelitos y tequeños, bebidas de último.
-const ORDEN_CATS = ['Clásicos', 'Glaseados', 'Rellenos', 'Mini churros', 'Pastelitos', 'Tequeños', 'Bebidas'];
+const ORDEN_CATS = ['Clásicos', 'Glaseados', 'Rellenos', 'Mini churros', 'Pastelitos', 'Tequeños', 'Chips', 'Bebidas'];
 const posCat = c => { const sin = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const i = ORDEN_CATS.findIndex(x => sin(x) === sin(c)); if (i >= 0) return i;
   return /churro/i.test(c) ? 3.5 : /bebida|frapp|jugo|refresco/i.test(sin(c)) ? 6 : 5.5; };
