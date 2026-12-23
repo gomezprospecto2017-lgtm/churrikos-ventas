@@ -94,6 +94,34 @@
   .prodfila .n { flex:1; min-width:0; } .prodfila .pr { font-weight:800; text-align:right; }
   .prodfila.apagado { opacity:.5; }
   .catTit { font-weight:800; margin:14px 0 2px; font-size:15px; }
+  /* v18: productos en Ajustes por categoría + elegir/crear categoría + cámara */
+  .pbusca { margin-top:10px; }
+  .apcat { border:1px solid rgba(127,127,127,.22); border-radius:14px; margin-top:10px; overflow:hidden; }
+  .apcat > summary { list-style:none; display:flex; align-items:center; gap:10px; padding:10px; cursor:pointer; font-weight:800; }
+  .apcat > summary::-webkit-details-marker { display:none; }
+  .apcat > summary img, .apcat > summary .sinf { width:42px; height:42px; border-radius:50%; object-fit:cover; background:rgba(127,127,127,.15); display:flex; align-items:center; justify-content:center; font-size:20px; flex:none; }
+  .apcat > summary .cn { flex:1; min-width:0; font-size:16px; }
+  .apcat > summary .cn small { display:block; font-weight:600; font-size:12px; opacity:.6; }
+  .apcat > summary .fl { font-size:18px; opacity:.5; transition:transform .2s; }
+  .apcat[open] > summary .fl { transform:rotate(90deg); }
+  .apcat .cuerpo { padding:0 10px 10px; }
+  .apcat .prodfila { padding:10px 0; }
+  .apcat .prodfila img, .apcat .prodfila .sinf { width:56px; height:56px; border-radius:12px; }
+  .apcat .prodfila .pr { background:var(--chipon); color:var(--chipontx); border-radius:999px; padding:6px 10px; font-size:14px; white-space:nowrap; }
+  .badges { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+  .badges span { font-size:11px; font-weight:800; padding:2px 7px; border-radius:999px; background:rgba(127,127,127,.16); }
+  .badges span.alerta { background:#f6d4cf; color:#8a2016; }
+  .agrAqui { width:100%; margin-top:8px; padding:10px; font-size:15px; }
+  .catsel { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  .catsel button { font:inherit; font-size:14px; font-weight:800; padding:9px 12px; border-radius:999px; border:0; background:var(--tabon); color:var(--tabontx); }
+  .catsel button.on { background:var(--chipon); color:var(--chipontx); }
+  .catsel button.nueva { background:none; border:2px dashed var(--chipon); color:inherit; }
+  .catsel button.on { outline:3px solid currentColor; outline-offset:2px; }
+  .catsel button.on::before { content:'✓ '; }
+  .catsel button.nueva.on { background:var(--chipon); color:var(--chipontx); border-style:solid; }
+  .catsel button.nueva.on::before { content:''; }
+  .fotobtns { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .fotobtns .btn { padding:12px 6px; font-size:15px; }
   .movf { display:flex; gap:10px; padding:7px 0; border-bottom:1px solid rgba(127,127,127,.15); font-size:14px; } .movf .c { font-weight:800; min-width:58px; text-align:right; }
   .movf .c.mas { color:#15803d; } .movf .c.menos { color:#b91c1c; }
   .linkp { display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(127,127,127,.15); font-size:14px; } .linkp span { flex:1; }
@@ -402,10 +430,10 @@
       </div>
       <div class="tarjeta">
         <h3 style="margin-top:0">Productos y precios</h3>
-        <p class="chico">Toca un producto para cambiarle la foto, el nombre, el precio, lo que descuenta, ocultarlo o borrarlo.</p>
+        <p class="chico">Toca una categoría para ver sus productos. Toca un producto para cambiarle la foto, el nombre, el precio, ocultarlo o borrarlo.</p>
         <button class="btn cafe" id="aPNuevo" style="width:100%">➕ Producto nuevo</button>
+        <input id="aPBusca" class="pbusca" type="search" placeholder="🔎 Buscar un producto…">
         <div id="aProd"></div>
-        <datalist id="listaCats"></datalist>
       </div>
       <button class="btn instalar oculto" id="btnInstalar2" style="width:100%;margin-bottom:10px">📲 Instalar la app en este teléfono</button>
       <button class="btn rojo" id="salir" style="width:100%">Cerrar sesión en este teléfono</button>
@@ -543,7 +571,7 @@ setInterval(enviarCola, 60000);
 const ORDEN_CATS = ['Clásicos', 'Glaseados', 'Rellenos', 'Mini churros', 'Pastelitos', 'Tequeños', 'Chips', 'Bebidas'];
 const posCat = c => { const sin = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const i = ORDEN_CATS.findIndex(x => sin(x) === sin(c)); if (i >= 0) return i;
-  return /churro/i.test(c) ? 3.5 : /bebida|frapp|jugo|refresco/i.test(sin(c)) ? 6 : 5.5; };
+  return /churro/i.test(c) ? 3.5 : /bebida|frapp|jugo|refresco/i.test(sin(c)) ? 7 : 6.5; };  // categoría nueva: antes de Bebidas
 function categorias() { return [...new Set(CAT.productos.filter(p => p.activo).map(p => p.categoria))].sort((a, b) => posCat(a) - posCat(b)); }
 function pintarVender() {
   const cats = categorias(); if (!S.cat || !cats.includes(S.cat)) S.cat = cats[0];
@@ -767,12 +795,12 @@ async function cargarAdmin() {
         f.appendChild(ac); }
       $('aVend').appendChild(f); });
   } catch (e) { $('aVend').textContent = msg(e); }
-  $('listaCats').innerHTML = [...new Set([...categorias(), 'Tequeños', 'Bebidas'])].map(c => `<option value="${esc(c)}">`).join('');
   pintarProductosAdmin();
 }
 $('aTasaGuardar').onclick = async () => { const v = Number($('aTasa').value); if (!(v > 0)) return toast('Escribe la tasa'); try { await rpc('guardar_tasa', { p_pin: S.pin, p_tasa: v, p_fuente: 'manual' }); toast('Tasa guardada'); $('aTasa').value = ''; await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
 $('aVAgregar').onclick = async () => { const n = $('aVNombre').value.trim(), p = $('aVPin').value.trim(); if (!n || !p) return toast('Falta nombre o clave'); if (!claveOk(p)) return toast(MENSAJES.CLAVE_FORMATO); try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { nombre: n, pin: p } }); $('aVNombre').value = ''; $('aVPin').value = ''; toast('Vendedor agregado'); await cargarAdmin(); mostrarCompartir(n, p); } catch (e) { toast(msg(e)); } };
 $('aPNuevo').onclick = () => abrirProducto(null);
+$('aPBusca').oninput = () => pintarProductosAdmin();
 function salir() { if (cola().length && !confirm('Hay ventas sin enviar en este teléfono. Si sales se pierden. ¿Salir igual?')) return; localStorage.clear(); location.reload(); }
 $('salir').onclick = salir;
 
@@ -849,16 +877,18 @@ async function subirFoto(file) {
 function selectorFoto(caja, estado, conEmoji) {
   const pintar = () => {
     caja.innerHTML = `<div class="fotoprev">${estado.foto ? `<img alt="" src="${fotoUrl(estado.foto)}">` : esc(conEmoji ? (estado.emoji || '📦') : '🖼️')}</div>
-      <button class="btn cafe" style="width:100%;margin-top:8px" data-a="subir">📷 Tomar o subir una foto</button>
-      <input type="file" accept="image/*" class="oculto">
+      <div class="fotobtns"><button class="btn cafe" data-a="camara">📸 Tomar foto</button><button class="btn cafe" data-a="galeria">🖼️ Galería</button></div>
+      <input type="file" accept="image/*" capture="environment" class="oculto" data-i="camara">
+      <input type="file" accept="image/*" class="oculto" data-i="galeria">
       ${conEmoji ? `<div class="chico" style="margin-top:10px">O un dibujo:</div><div class="emos">${EMOJIS_EX.map(e => `<button data-e="${e}" class="${!estado.foto && estado.emoji === e ? 'on' : ''}">${e}</button>`).join('')}</div>` : ''}
       <details style="margin-top:10px"><summary class="chico" style="font-weight:800">🖼️ O elegir una de las fotos que ya tiene la app</summary>
       <div class="galeria">${FOTOS_APP.map(f => `<button data-f="${f}" class="${estado.foto === f ? 'on' : ''}"><img loading="lazy" alt="" src="${fotoUrl(f)}"></button>`).join('')}</div></details>
       ${estado.foto ? '<button class="btn sec" style="width:100%;margin-top:8px" data-a="quitar">Quitar la foto</button>' : ''}`;
-    const inp = caja.querySelector('input[type=file]');
-    caja.querySelector('[data-a=subir]').onclick = () => inp.click();
-    inp.onchange = async () => { const f = inp.files[0]; if (!f) return; toast('Subiendo foto…', 8000);
-      try { estado.foto = await subirFoto(f); toast('✓ Foto lista. Toca «Guardar»'); pintar(); } catch (er) { toast(msg(er)); } };
+    caja.querySelectorAll('input[type=file]').forEach(inp => {
+      caja.querySelector(`[data-a=${inp.dataset.i}]`).onclick = () => inp.click();
+      inp.onchange = async () => { const f = inp.files[0]; if (!f) return; toast('Subiendo foto…', 8000);
+        try { estado.foto = await subirFoto(f); toast('✓ Foto lista. Toca «Guardar»'); pintar(); } catch (er) { toast(msg(er)); } };
+    });
     caja.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { estado.foto = b.dataset.f; pintar(); });
     caja.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { estado.emoji = b.dataset.e; estado.foto = ''; pintar(); });
     const q = caja.querySelector('[data-a=quitar]'); if (q) q.onclick = () => { estado.foto = ''; pintar(); };
@@ -873,33 +903,70 @@ $('hojaX').onclick = cerrarHoja;
 $('hoja').onclick = ev => { if (ev.target === $('hoja')) cerrarHoja(); };
 
 /* ---------- PRODUCTOS (Ajustes) ---------- */
+const sinAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+// Todas las categorías (también las que solo tienen productos ocultos), en el orden de Vender.
+function todasCats() { return [...new Set(CAT.productos.map(p => p.categoria))].sort((a, b) => posCat(a) - posCat(b)); }
+const abiertas = new Set();
 function pintarProductosAdmin() {
   const c = $('aProd'); c.innerHTML = '';
-  categorias().concat([...new Set(CAT.productos.map(p => p.categoria))].filter(x => !categorias().includes(x))).forEach(cat => {
-    const h = document.createElement('div'); h.className = 'catTit'; h.textContent = cat; c.appendChild(h);
-    CAT.productos.filter(p => p.categoria === cat).forEach(p => {
+  const q = sinAcento($('aPBusca').value);
+  todasCats().forEach(cat => {
+    const ps = CAT.productos.filter(p => p.categoria === cat && (!q || sinAcento(p.nombre + ' ' + cat).includes(q)));
+    if (!ps.length) return;
+    const ocultos = ps.filter(p => !p.activo).length, conFoto = ps.find(p => p.foto);
+    const d = document.createElement('details'); d.className = 'apcat'; d.open = !!q || abiertas.has(cat);
+    d.ontoggle = () => { if (!q) d.open ? abiertas.add(cat) : abiertas.delete(cat); };
+    d.innerHTML = `<summary>${conFoto ? `<img loading="lazy" alt="" src="${fotoUrl(conFoto.foto)}">` : '<div class="sinf">🗂️</div>'}<div class="cn"><span></span><small>${ps.length} producto${ps.length === 1 ? '' : 's'}${ocultos ? ` · ${ocultos} oculto${ocultos === 1 ? '' : 's'}` : ''}</small></div><span class="fl">›</span></summary><div class="cuerpo"></div>`;
+    d.querySelector('.cn span').textContent = cat;
+    const cu = d.querySelector('.cuerpo');
+    ps.forEach(p => {
       const f = document.createElement('div'); f.className = 'prodfila' + (p.activo ? '' : ' apagado');
       const ex = (CAT.existencias || []).find(e => e.id === p.existencia_id);
-      f.innerHTML = `${p.foto ? `<img loading="lazy" alt="" src="${fotoUrl(p.foto)}">` : '<div class="sinf">🖼️</div>'}<div class="n"><b></b><div class="chico"></div></div><div class="pr">${enBs(p) ? fB(p.precio_bs) : fU(p.precio_usd)} ›</div>`;
+      f.innerHTML = `${p.foto ? `<img loading="lazy" alt="" src="${fotoUrl(p.foto)}">` : '<div class="sinf">🖼️</div>'}<div class="n"><b></b><div class="badges"></div></div><div class="pr">${enBs(p) ? fB(p.precio_bs) : fU(p.precio_usd)}</div>`;
       f.querySelector('b').textContent = p.nombre;
-      f.querySelector('.chico').textContent = (p.activo ? '' : 'OCULTO · ') + (ex ? `descuenta ${fN(uniDe(p))} de ${ex.nombre}` : 'no descuenta existencias') + (p.foto ? '' : ' · sin foto');
+      const bs = []; if (!p.activo) bs.push(['alerta', '🙈 Oculto']); if (!p.foto) bs.push(['alerta', 'Sin foto']);
+      bs.push(['', ex ? `📦 ${fN(uniDe(p))} de ${ex.nombre}` : 'No descuenta']);
+      f.querySelector('.badges').innerHTML = bs.map(([k, t]) => `<span class="${k}">${esc(t)}</span>`).join('');
       f.onclick = () => abrirProducto(p);
-      c.appendChild(f);
+      cu.appendChild(f);
     });
+    const ag = document.createElement('button'); ag.className = 'btn sec agrAqui'; ag.textContent = `➕ Agregar en ${cat}`;
+    ag.onclick = () => abrirProducto(null, cat); cu.appendChild(ag);
+    c.appendChild(d);
   });
+  if (!c.children.length) c.innerHTML = `<p class="chico" style="margin-top:10px">${q ? 'No hay productos con ese nombre.' : 'Todavía no hay productos.'}</p>`;
 }
-function abrirProducto(p) {
+// Botones de categoría: las que ya existen + «➕ Nueva categoría» (escribir el nombre).
+function selectorCat(caja, st) {
+  const pintar = () => {
+    const cats = todasCats(), esNueva = st.nueva;
+    caja.innerHTML = `<div class="catsel">${cats.map(c => `<button type="button" data-c="${esc(c)}" class="${!esNueva && st.cat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}<button type="button" class="nueva${esNueva ? ' on' : ''}" data-n="1">➕ Nueva categoría</button></div>
+      ${esNueva ? `<label>Nombre de la categoría nueva</label><input id="pfCatN" maxlength="30" placeholder="Ej: Chips, Postres, Combos"><div class="chico">Sale como un círculo nuevo en Vender, antes de Bebidas.</div>` : ''}`;
+    caja.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { st.cat = b.dataset.c; st.nueva = false; pintar(); });
+    caja.querySelector('[data-n]').onclick = () => { st.nueva = true; pintar(); $('pfCatN').focus(); };
+    if (esNueva) { $('pfCatN').value = st.catN || ''; $('pfCatN').oninput = e => { st.catN = e.target.value; }; }
+  };
+  pintar();
+}
+// Devuelve la categoría a guardar. Si escriben una que ya existe (sin importar mayúsculas o acentos), usa la que existe.
+function catElegida(st) {
+  if (!st.nueva) return st.cat || '';
+  const t = String(st.catN || '').trim().replace(/\s+/g, ' '); if (!t) return '';
+  const ya = todasCats().find(c => sinAcento(c) === sinAcento(t));
+  return ya || t.charAt(0).toUpperCase() + t.slice(1);
+}
+function abrirProducto(p, catInicial) {
   const nuevo = !p;
-  const st = { foto: p ? p.foto || '' : '', bs: p ? enBs(p) : false };
+  const st = { foto: p ? p.foto || '' : '', bs: p ? enBs(p) : false, cat: p ? p.categoria : (catInicial || ''), nueva: false, catN: '' };
   const h = abrirHoja(`<h2>${nuevo ? '➕ Producto nuevo' : '✏️ ' + esc(p.nombre)}</h2>
-    <div class="hsec"><div class="et">Foto</div><div id="pfFoto"></div></div>
     <div class="hsec"><div class="et">Datos</div>
-      <label>Nombre</label><input id="pfNom" maxlength="60" placeholder="Ej: Tequeños (6 uni)">
-      <label>Categoría (el círculo donde sale)</label><input id="pfCat" list="listaCats" placeholder="Ej: Tequeños">
+      <label>Nombre</label><input id="pfNom" maxlength="60" placeholder="Ej: Chips de Tostón">
+      <label>Categoría (el círculo donde sale en Vender)</label><div id="pfCat"></div>
       <label>Se cobra en</label><div class="acc3" style="grid-template-columns:1fr 1fr"><button data-m="usd">Dólares $</button><button data-m="bs">Bolívares Bs</button></div>
       <label id="pfPrecioL">Precio</label><input id="pfPrecio" type="number" inputmode="decimal" step="0.01" class="grande">
       <div id="pfParC"><label>Precio si llevan 2 (opcional, en Bs)</label><input id="pfPar" type="number" inputmode="decimal" step="0.01" placeholder="Ej: 2500"></div>
     </div>
+    <div class="hsec"><div class="et">Foto</div><div id="pfFoto"></div></div>
     <div class="hsec"><div class="et">Existencias</div>
       <label>¿De qué descuenta al venderse?</label><select id="pfEx"></select>
       <div id="pfUniC"><label>¿Cuántas unidades lleva cada uno?</label><input id="pfUni" type="number" inputmode="decimal" min="0.1" step="0.1" class="grande"></div>
@@ -907,7 +974,8 @@ function abrirProducto(p) {
     <button class="btn" id="pfGuardar" style="width:100%;margin-top:14px">Guardar</button>
     ${nuevo ? '' : `<div class="dos" style="margin-top:8px"><button class="btn sec" id="pfOcultar">${p.activo ? '🙈 Ocultar' : '👁 Mostrar'}</button><button class="btn rojo" id="pfBorrar">🗑 Borrar</button></div>`}`);
   selectorFoto(h.querySelector('#pfFoto'), st, false);
-  $('pfNom').value = p ? p.nombre : ''; $('pfCat').value = p ? p.categoria : (S.cat || '');
+  selectorCat(h.querySelector('#pfCat'), st);
+  $('pfNom').value = p ? p.nombre : '';
   $('pfPrecio').value = p ? (enBs(p) ? Number(p.precio_bs) : Number(p.precio_usd)) : '';
   $('pfPar').value = p && p.par_bs ? Number(p.par_bs) : '';
   $('pfEx').innerHTML = '<option value="">— No descuenta nada —</option>' + (CAT.existencias || []).map(e => `<option value="${e.id}">${esc(e.nombre)}</option>`).join('');
@@ -916,8 +984,9 @@ function abrirProducto(p) {
   h.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { st.bs = b.dataset.m === 'bs'; moneda(); }); moneda();
   const exUi = () => $('pfUniC').classList.toggle('oculto', !$('pfEx').value); $('pfEx').onchange = exUi; exUi();
   $('pfGuardar').onclick = async () => {
-    const nom = $('pfNom').value.trim(), cat = $('pfCat').value.trim(), pr = Number($('pfPrecio').value), par = Number($('pfPar').value), u = Number($('pfUni').value);
-    if (!nom || !cat) return toast('Falta el nombre o la categoría');
+    const nom = $('pfNom').value.trim(), cat = catElegida(st), pr = Number($('pfPrecio').value), par = Number($('pfPar').value), u = Number($('pfUni').value);
+    if (!nom) return toast('Escribe el nombre del producto');
+    if (!cat) return toast(st.nueva ? 'Escribe el nombre de la categoría nueva' : 'Elige la categoría');
     if (!($('pfPrecio').value !== '' && pr >= 0)) return toast('Escribe el precio');
     if ($('pfEx').value && !(u > 0)) return toast('Escribe cuántas unidades lleva');
     const datos = { id: p ? p.id : '', nombre: nom, categoria: cat, activo: p ? p.activo : true, foto: st.foto || '',
