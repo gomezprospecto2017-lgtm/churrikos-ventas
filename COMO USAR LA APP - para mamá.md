@@ -21,7 +21,22 @@
    - Mitad y mitad → escribe los dólares en efectivo y los bolívares.
 5. La app dice **«Falta»**, **«Vuelto»** o **«Pago completo»**. Toca **Guardar venta**.
 
-**Sin internet:** la venta igual se guarda en el teléfono. Arriba sale un aviso amarillo y se envía sola cuando vuelve la señal. No cierres sesión mientras ese aviso esté.
+## Sin internet o con poca señal
+La app abre y vende igual. Todo se guarda primero en el teléfono y se sube solo cuando vuelve la señal, aunque la hayas cerrado.
+- **La primera vez**, ábrela con buena señal y espera a que diga «App guardada: ya abre y vende sin internet».
+- Arriba sale un aviso amarillo que dice cuántas faltan por subir. **Tócalo** para verlas o para subirlas en ese momento.
+- Toca **la tasa** (arriba a la derecha) para ver si la app está completa en ese teléfono.
+- Si la app cree que algo se acabó, sin internet te pregunta «¿Cobrar igual?» en vez de frenarte.
+- Lo único que necesita internet: entrar por primera vez en un teléfono nuevo, cambiar precios o productos, cargar existencias y cambiar claves.
+
+## Fiados
+- **Fiar una venta:** en Cobrar escribe lo que te dio (si te dio algo) y toca **📒 Fiar lo que falta**. Elige a la persona o agrégala.
+- **Te paga o te abona:** pestaña **Fiados** → toca a la persona → **🤝 Pago o abono**.
+  1. Escribe cuánto te da en **dólares** o en **bolívares**. La otra moneda se calcula sola.
+  2. Toca cómo te paga: **Dólares**, **Bolívares** o **Parte y parte**. En «Parte y parte» escribes una y la otra se llena con lo que falta; puedes cambiar las dos.
+  3. Abajo dice cuánto recibes y **cuánto queda debiendo**. Si te da de más, dice el vuelto.
+  4. Toca **Guardar pago**.
+- **📤 Enviar cuenta** le manda por WhatsApp lo que debe.
 
 ## Calculadora
 Escribe dólares y te da bolívares, o al revés, con la tasa del día.

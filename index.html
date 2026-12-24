@@ -8,16 +8,31 @@
 <link rel="icon" href="icono-192.png">
 <link rel="apple-touch-icon" href="icono-192.png">
 <title>Churrikos · Ventas</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Poppins:wght@500;700;800&family=Nunito:wght@600;800;900&family=Lobster&display=swap" rel="stylesheet">
 <style>
+  /* letras guardadas en la propia app: abre sin esperar a Google */
+  @font-face { font-family:'Poppins'; font-weight:500 600; font-display:swap; src:url(letras/poppins-500.woff2) format('woff2'); }
+  @font-face { font-family:'Poppins'; font-weight:700; font-display:swap; src:url(letras/poppins-700.woff2) format('woff2'); }
+  @font-face { font-family:'Poppins'; font-weight:800 900; font-display:swap; src:url(letras/poppins-800.woff2) format('woff2'); }
+  @font-face { font-family:'Fredoka'; font-weight:500 700; font-display:swap; src:url(letras/fredoka-500.woff2) format('woff2'); }
+  @font-face { font-family:'Nunito'; font-weight:600 900; font-display:swap; src:url(letras/nunito-600.woff2) format('woff2'); }
+  @font-face { font-family:'Lobster'; font-weight:400; font-display:swap; src:url(letras/lobster-400.woff2) format('woff2'); }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; font-family:var(--letra,system-ui),system-ui,sans-serif; background:var(--fondo); color:var(--texto); font-size:17px; }
   header { background:var(--cab); color:var(--cabtx); padding:12px 14px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:5; }
   header .marca { font-weight:800; font-size:22px; flex:1; }
   header .tasa { font-size:13px; text-align:right; line-height:1.25; padding:6px 10px; border-radius:12px; background:rgba(255,255,255,.22); }
   .aviso { background:#ffe1a8; color:#5a3b00; padding:8px 14px; font-size:15px; display:none; }
-  .aviso.on { display:block; }
+  .aviso.on { display:block; cursor:pointer; } .aviso.rojo { background:#fecaca; color:#7f1d1d; }
+  .sinsubir { display:inline-block; margin-top:5px; background:#ffe1a8; color:#5a3b00; border-radius:8px; padding:3px 8px; font-size:12px; font-weight:800; }
+  .pago .pq { display:block; font-size:18px; margin-bottom:8px; }
+  .par { display:flex; align-items:flex-end; gap:8px; } .par label { flex:1; min-width:0; margin:0; font-size:14px; } .par input, .par select { margin-top:4px; padding:12px 10px; } .par input.recibe { border-color:var(--chipon); border-width:3px; padding:11px 9px; }
+  .par i { font-style:normal; font-size:24px; font-weight:800; padding-bottom:10px; }
+  .formas { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } .formas button { border:2px solid rgba(127,127,127,.35); background:transparent; color:inherit; border-radius:12px; padding:10px 2px; font:inherit; font-size:22px; line-height:1.1; }
+  .formas span { display:block; font-size:14px; font-weight:800; margin-top:4px; } .formas button.on { background:var(--chipon); color:var(--chipontx); border-color:var(--chipon); }
+  .pagores { background:rgba(127,127,127,.12); border-radius:12px; padding:10px 12px; margin:14px 0; font-size:16px; line-height:1.4; } .pagores .ok, .pagores .mal { font-size:17px; margin-top:2px; }
+  #abRap .btn { font-size:15px; padding:11px 6px; } #ccPago { scroll-margin-top:12px; }
+  .par.medio { margin-top:12px; } .par.medio select, .par.medio input { font-size:17px; padding:11px 8px; }
+  .guardado { background:#ffe1a8; color:#5a3b00; border-radius:12px; padding:8px 12px; margin-bottom:10px; font-size:14px; }
   nav { display:flex; gap:6px; padding:10px 12px; background:var(--tabsf); position:sticky; top:58px; z-index:4; overflow-x:auto; scrollbar-width:none; }
   nav button { flex:1 0 auto; white-space:nowrap; padding:10px 8px; border:0; border-radius:var(--r); background:none; font:inherit; font-size:14px; font-weight:700; color:var(--tabtx); }
   nav button.on { background:var(--tabon); color:var(--tabontx); }
@@ -453,12 +468,17 @@ const SUPA = 'https://fltfvxruaxaoqhzweyvg.supabase.co/rest/v1/rpc/';
 const KEY = 'sb_publishable_WBwr1l7d8WZZyQ_1VQWavQ_5xysIh04';
 const TASA_API = 'https://ve.dolarapi.com/v1/dolares/oficial';
 const $ = id => document.getElementById(id);
+const VERSION = '18.1';
 const LS = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+  poner: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },   // no se cae si el teléfono está lleno
+  quitar: (...ks) => ks.forEach(k => localStorage.removeItem(k)),
 };
 let S = { pin: LS.get('pin', null), yo: LS.get('yo', null), cat: null, carrito: {}, vueltoEn: 'usd' };
 let CAT = LS.get('catalogo', { productos: [], tasa: null });
+S.catEn = LS.get('catalogoEn', 0); S.idReal = {};
+let vista = 'vender';
 
 
 /* ---------- DISEÑOS (la dueña elige en Ajustes; se guarda en cada teléfono) ---------- */
@@ -489,29 +509,36 @@ const tasa = () => CAT.tasa ? Number(CAT.tasa.bs_por_usd) : 0;
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random()*16|0; return (c === 'x' ? r : (r&3|8)).toString(16); }));
 function toast(t, ms = 2200) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => e.style.display = 'none', ms); }
 
-async function rpc(fn, args = {}) {
-  const res = await fetch(SUPA + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
-  const txt = await res.text();
-  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch {}
-  if (!res.ok) { const err = new Error((data && data.message) || ('Error ' + res.status)); err.servidor = true; throw err; }
+async function pedirRed(url, opc, tope) {   // con mala señal no se queda esperando para siempre
+  const ct = new AbortController(), id = setTimeout(() => ct.abort(), tope);
+  try { const res = await fetch(url, { ...opc, signal: ct.signal }); return { res, txt: await res.text() }; } finally { clearTimeout(id); }
+}
+async function rpc(fn, args = {}, tope = 15000) {
+  const lento = setTimeout(() => ponerSenal(false), 6000);   // 6 segundos sin respuesta = se avisa y se sigue vendiendo
+  let r; try { r = await pedirRed(SUPA + fn, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args) }, tope); }
+  catch (e) { ponerSenal(false); throw e; } finally { clearTimeout(lento); }
+  const { res, txt } = r; let data = null; try { data = txt ? JSON.parse(txt) : null; } catch {}
+  if (!res.ok) { const err = new Error((data && data.message) || ('Error ' + res.status)); err.servidor = res.status < 500 && res.status !== 429; ponerSenal(err.servidor); throw err; }
+  S.ultimaRed = Date.now(); ponerSenal(true);
   return data;
 }
+function ponerSenal(hay) { if (!!S.sinSenal === !hay) return; S.sinSenal = !hay; avisoCola(); pintarTasa(); }
 const MENSAJES = { CLAVE_INCORRECTA: 'Clave incorrecta', SOLO_ADMIN: 'Solo los dueños pueden cambiar el cobro', SOLO_SUYA: 'Solo puedes corregir tus propias ventas', VENTA_BORRADA: 'Esa venta está borrada', CLAVE_CORTA: 'La clave debe tener al menos 4 números', CLAVE_REPETIDA: 'Esa clave ya la usa otra persona', FALTA_CLAVE: 'Falta la clave', TASA_INVALIDA: 'Tasa inválida', CLAVE_FORMATO: 'La clave debe ser de 4 a 6 números, sin letras ni espacios', CANTIDAD_INVALIDA: 'Cantidad inválida', NO_PUEDE_BORRAR: 'Solo puedes borrar tus ventas de los últimos 15 minutos. Pídele a un dueño que la borre.', NO_EXISTE: 'Esa venta no existe', FALTAN_DATOS: 'Falta el nombre o la categoría', FOTO_GRANDE: 'La foto es muy pesada', SUBIDA: 'No se pudo subir la foto, intenta otra vez', FALTA_CLIENTE: 'Falta elegir a quién se le fía' };
-const msg = e => MENSAJES[e.message] || (e.servidor ? e.message : 'Sin conexión. Intenta de nuevo.');
+const msg = e => MENSAJES[e.message] || (e.servidor ? e.message : 'Sin internet. Intenta de nuevo cuando haya señal.');
 
 /* ---------- ENTRADA ---------- */
 let pinTxt = '';
 function pintarPin() { $('pinPuntos').textContent = '•'.repeat(pinTxt.length); }
 ['1','2','3','4','5','6','7','8','9','Borrar','0','Entrar'].forEach(k => {
   const b = document.createElement('button'); b.textContent = k;
-  if (k === 'Entrar') { b.style.background = 'var(--verde)'; b.style.color = '#fff'; b.style.fontSize = '20px'; }
+  if (k === 'Entrar') { b.style.background = '#16803c'; b.style.color = '#fff'; b.style.fontSize = '20px'; }
   if (k === 'Borrar') b.style.fontSize = '20px';
   b.onclick = async () => {
     $('pinError').textContent = '';
     if (k === 'Borrar') pinTxt = pinTxt.slice(0, -1);
     else if (k === 'Entrar') {
       if (pinTxt.length < 4) return;
-      try { const yo = await rpc('entrar', { p_pin: pinTxt }); S.pin = pinTxt; S.yo = yo; LS.set('pin', pinTxt); LS.set('yo', yo); pinTxt = ''; iniciar(); }
+      $('pinError').textContent = 'Entrando…'; try { const yo = await rpc('entrar', { p_pin: pinTxt }); $('pinError').textContent = ''; S.pin = pinTxt; S.yo = yo; LS.set('pin', pinTxt); LS.set('yo', yo); pinTxt = ''; iniciar(); }
       catch (e) { $('pinError').textContent = msg(e); pinTxt = ''; }
     } else if (pinTxt.length < 6) pinTxt += k;
     pintarPin();
@@ -520,51 +547,176 @@ function pintarPin() { $('pinPuntos').textContent = '•'.repeat(pinTxt.length);
 });
 
 /* ---------- DATOS ---------- */
+let catTxt = '', tasaBuscada = 0;
+const firmaCat = () => JSON.stringify([CAT.productos, CAT.tasa, CAT.ofertas, CAT.existencias, CAT.movimientos]);
 async function cargarCatalogo() {
-  try { CAT = await rpc('catalogo', { p_pin: S.pin }); LS.set('catalogo', CAT);
-    if (CAT.yo) { S.yo = CAT.yo; LS.set('yo', S.yo); $('hQuien').textContent = S.yo.nombre; } }
-  catch (e) { if (e.message === 'CLAVE_INCORRECTA') return salir(); }
-  // respaldo: si la tasa guardada tiene más de 1 día, la busca directo y la comparte
+  if (!S.pin) return;
+  const traer = async () => { const t0 = Date.now(), c = await rpc('catalogo', { p_pin: S.pin }); if (!c || !Array.isArray(c.productos)) throw new Error('sin datos');
+    CAT = c; S.catEn = t0; LS.poner('catalogo', CAT); LS.poner('catalogoEn', t0); };
+  try { await traer(); if (CAT.yo) { S.yo = CAT.yo; LS.poner('yo', S.yo); $('hQuien').textContent = S.yo.nombre; } }
+  catch (e) { if (e.message === 'CLAVE_INCORRECTA') return claveCambiada(); S.sinSenal = !e.servidor; }
+  // respaldo: si la tasa guardada tiene más de 1 día, la busca directo y la comparte (como mucho cada media hora)
   const vieja = !CAT.tasa || (Date.now() - new Date(CAT.tasa.creado_en).getTime()) > 26 * 3600e3;
-  if (vieja) {
+  if (vieja && !S.sinSenal && Date.now() - tasaBuscada > 30 * 60e3) {
+    tasaBuscada = Date.now();
     try {
-      const r = await (await fetch(TASA_API)).json();
-      if (r && r.promedio > 0) {
-        await rpc('guardar_tasa', { p_pin: S.pin, p_tasa: r.promedio, p_fuente: 'BCV automática', p_fecha: r.fechaActualizacion });
-        CAT = await rpc('catalogo', { p_pin: S.pin }); LS.set('catalogo', CAT);
-      }
+      const r = JSON.parse((await pedirRed(TASA_API, {}, 10000)).txt);
+      if (r && r.promedio > 0) { await rpc('guardar_tasa', { p_pin: S.pin, p_tasa: r.promedio, p_fuente: 'BCV automática', p_fecha: r.fechaActualizacion }); await traer(); }
     } catch {}
   }
-  pintarTodo();
+  const t = firmaCat();
+  if (t !== catTxt) { catTxt = t; pintarTodo(); guardarEnTelefono(); } else { pintarTasa(); avisoCola(); }   // si nada cambió no se redibuja
 }
 function pintarTasa() {
-  const t = CAT.tasa;
-  $('hTasa').textContent = t ? 'Tasa BCV: ' + Number(t.bs_por_usd).toLocaleString('es-VE', { maximumFractionDigits: 2 }) : 'Tasa: sin dato';
+  const t = CAT.tasa, vieja = t && S.sinSenal && Date.now() - new Date(t.creado_en) > 26 * 3600e3;
+  $('hTasa').textContent = t ? (vieja ? `Tasa del ${fFecha(t.creado_en)}: ` : 'Tasa BCV: ') + Number(t.bs_por_usd).toLocaleString('es-VE', { maximumFractionDigits: 2 }) : 'Tasa: sin dato';
   $('calcTasa').textContent = t ? `1 $ = ${fB(t.bs_por_usd)} · ${t.fuente} · ${new Date(t.creado_en).toLocaleString('es-VE')}` : '';
 }
 
-/* ---------- COLA SIN INTERNET ---------- */
-function cola() { return LS.get('cola', []); }
-async function enviarCola() {
-  if (enviarCola.ocupado) return; enviarCola.ocupado = true;
+/* ---------- TODO SE GUARDA PRIMERO EN EL TELÉFONO Y SUBE SOLO ---------- */
+// cola = ventas por subir (mismo formato que la v18) · abonosPend = pagos de fiados · clientesNuevos = personas agregadas sin internet
+let _colaTxt = null, _cola = [], _envMem = { ventas: LS.get('enviadas', []), abonos: LS.get('abonosEnv', []) };
+function cola() { const t = localStorage.getItem('cola'); if (t !== _colaTxt) { _colaTxt = t; try { _cola = t ? JSON.parse(t) : []; } catch { _cola = []; } } return _cola; }
+function abonosPend() { return LS.get('abonosPend', []); }
+function nuevosPend() { return LS.get('clientesNuevos', []); }
+function faltaSubir() { return cola().length + abonosPend().length + nuevosPend().length; }
+function guardar(k, v) {   // lo que no se puede perder: si el teléfono está lleno se borran primero las copias
+  if (LS.poner(k, v)) return true;
+  LS.quitar('resumenes', 'cuentas', 'enviadas', 'abonosEnv', 'avisos'); return LS.poner(k, v);
+}
+const reciente = x => Date.now() - x.enviada < 3 * 864e5;
+function anotarEnviada(tipo, x) {   // se recuerda unos días para contar bien las existencias y la deuda aunque se vaya la señal
+  const k = tipo === 'ventas' ? 'enviadas' : 'abonosEnv'; _envMem[tipo] = [..._envMem[tipo].filter(reciente), { ...x, enviada: Date.now() }].slice(-300); LS.poner(k, _envMem[tipo]);
+}
+const sinContar = desde => [...cola(), ..._envMem.ventas.filter(v => v.enviada > (desde || 0))];             // ventas que lo guardado en «desde» todavía no incluye
+const abonosSinContar = desde => [...abonosPend(), ..._envMem.abonos.filter(a => a.enviada > (desde || 0))];
+const esNuevo = id => String(id || '').startsWith('nuevo-');
+const puedoEnviar = v => !v.vendedor_id || v.vendedor_id === S.yo.id || S.yo.es_admin;   // la venta de otro vendedor la sube él o un dueño
+const toca = (x, forzar) => !x.error || forzar === true || Date.now() - (x.errorEn || 0) > 10 * 60e3;   // lo rechazado se vuelve a intentar cada 10 minutos
+
+function ponerIdReal(tmp, real, nombre) {   // la persona agregada sin internet ya tiene su número del servidor
+  const pasa = x => x.cliente_id === tmp ? { ...x, cliente_id: real } : x;
+  guardar('cola', cola().map(pasa)); guardar('abonosPend', abonosPend().map(pasa)); guardar('clientesNuevos', nuevosPend().filter(c => c.id !== tmp));
+  S.idReal[tmp] = real; if (S.fiarA && S.fiarA.id === tmp) S.fiarA = { id: real, nombre };
+  const cs = LS.get('clientes', []); if (!cs.some(c => c.id === real)) LS.poner('clientes', [...cs, { id: real, nombre, deuda: 0, ultimo: null }]);
+  guardarPedido();
+}
+async function enviarCola(forzar) {
+  if (enviarCola.ocupado || !S.pin || !S.yo || !faltaSubir()) return; enviarCola.ocupado = true;
+  const vistos = new Set(), aviso = setTimeout(avisoCola, 3000); let subio = false;   // si no subió en 3 segundos, se dice que está guardada
+  const parar = (e, marcar) => {   // true = se deja para luego
+    if (e.message === 'CLAVE_INCORRECTA') { claveCambiada(); return true; }
+    if (!e.servidor) { S.sinSenal = true; return true; }
+    marcar({ error: msg(e), errorEn: Date.now() }); return false;
+  };
+  const sigue = lista => { const x = lista.find(y => !vistos.has(y.id) && toca(y, forzar)); if (x) vistos.add(x.id); return x; };
   try {
-    const q = cola(); const enviadas = new Set();
-    for (const v of q) {
-      try { await rpc('registrar_venta', { p_pin: S.pin, p_venta: v }); enviadas.add(v.id); }
-      catch (e) { if (!e.servidor) break; }  // sin internet: se reintenta luego
+    let x;
+    while ((x = sigue(nuevosPend()))) {
+      try { const r = await rpc('guardar_cliente', { p_pin: S.pin, p: { nombre: x.nombre } }, 25000); if (!r || !r.id) throw new Error('sin respuesta'); ponerIdReal(x.id, r.id, x.nombre); subio = true; }
+      catch (e) { const id = x.id; if (parar(e, m => guardar('clientesNuevos', nuevosPend().map(c => c.id === id ? { ...c, ...m } : c)))) return; }
     }
-    // se relee la cola por si entró una venta nueva mientras se enviaba
-    LS.set('cola', cola().filter(v => !enviadas.has(v.id)));
-    if (enviadas.size) cargarCatalogo();
-  } finally { enviarCola.ocupado = false; avisoCola(); }
+    while ((x = sigue(cola().filter(v => puedoEnviar(v) && !esNuevo(v.cliente_id))))) {
+      const { error, errorEn, ...venta } = x;
+      try { const r = await rpc('registrar_venta', { p_pin: S.pin, p_venta: venta }, 25000); if (!r || !r.ok) throw new Error('sin respuesta');
+        anotarEnviada('ventas', venta); guardar('cola', cola().filter(v => v.id !== venta.id)); subio = true; }
+      catch (e) { if (parar(e, m => guardar('cola', cola().map(v => v.id === venta.id ? { ...v, ...m } : v)))) return; }
+    }
+    while ((x = sigue(abonosPend().filter(a => !esNuevo(a.cliente_id))))) {
+      const { error, errorEn, hora, ...p } = x;
+      if (Date.now() - new Date(hora) > 10 * 60e3) p.nota = (p.nota ? p.nota + ' · ' : '') + 'Recibido el ' + new Date(hora).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' sin internet';
+      try { const r = await rpc('registrar_abono', { p_pin: S.pin, p }, 25000); if (!r || !r.ok) throw new Error('sin respuesta');
+        anotarEnviada('abonos', { ...p, hora }); guardar('abonosPend', abonosPend().filter(a => a.id !== p.id)); subio = true; }
+      catch (e) { if (parar(e, m => guardar('abonosPend', abonosPend().map(a => a.id === p.id ? { ...a, ...m } : a)))) return; }
+    }
+  } finally {
+    clearTimeout(aviso); enviarCola.ocupado = false; avisoCola(); dejarEncargo();
+    if (subio) { cargarCatalogo(); cargarClientes(); if (vista === 'resumen') cargarResumen();
+      const h = $('hojaC'), pg = h.querySelector('#ccPago'); if (pg && !pg.innerHTML) pintarCuenta(h, S.idReal[h.dataset.cuenta] || h.dataset.cuenta, ''); }   // la cuenta abierta deja de decir «por subir»
+  }
+}
+// Si la app se cierra con ventas por subir, el teléfono las sube solo cuando vuelva el internet (Chrome de Android).
+async function dejarEncargo() {
+  try {
+    const c = await caches.open('churrikos-encargo'), q = S.pin && S.yo ? cola().filter(v => !v.error && !esNuevo(v.cliente_id) && puedoEnviar(v)) : [];
+    if (!q.length) return void await c.delete('ventas');
+    await c.put('ventas', new Response(JSON.stringify({ url: SUPA + 'registrar_venta', key: KEY, pin: S.pin, ventas: q })));
+    const reg = await navigator.serviceWorker.ready; if (reg.sync) await reg.sync.register('ventas');
+  } catch {}
 }
 function avisoCola() {
-  const n = cola().length, a = $('aviso');
-  a.classList.toggle('on', n > 0);
-  a.textContent = n ? `⏳ ${n} venta(s) guardada(s) en este teléfono, se enviarán cuando haya internet.` : '';
+  const n = faltaSubir(), a = $('aviso'), malas = [...cola(), ...abonosPend(), ...nuevosPend()].filter(x => x.error).length;
+  const t = malas ? `⚠️ ${malas === 1 ? 'Hay 1 anotación que no entró' : 'Hay ' + malas + ' anotaciones que no entraron'}. Toca aquí para ver por qué.`
+    : n ? `⏳ ${n === 1 ? '1 guardada en este teléfono. Se sube sola' : n + ' guardadas en este teléfono. Se suben solas'} cuando haya internet.`
+    : S.sinSenal ? '📡 Sin internet o con muy poca señal. Sigue vendiendo: todo se guarda en este teléfono.' : '';
+  if (a.textContent !== t) a.textContent = t; a.classList.toggle('on', !!t); a.classList.toggle('rojo', malas > 0);
 }
-window.addEventListener('online', enviarCola);
-setInterval(enviarCola, 60000);
+const fHora = h => new Date(h).toLocaleString('es-VE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+function verEstado() {   // toca el aviso de arriba, o la tasa: qué falta por subir y si la app ya está completa en el teléfono
+  const vs = cola(), ab = abonosPend(), nu = nuevosPend(), n = faltaSubir(), nom = id => (clientesVista().find(c => c.id === id) || {}).nombre || '?';
+  const h = abrirHoja(`<h3 style="margin-top:0">📱 Este teléfono</h3>
+    <p id="eApp" class="chico">Revisando…</p>
+    <p><b>${n ? '⏳ Por subir: ' + n : '✓ Todo está subido.'}</b>${n ? '<br><span class="chico">Está guardado aquí. No se pierde al cerrar la app y se sube solo cuando haya internet.</span>' : ''}</p>
+    <div id="eLis"></div>
+    ${n ? '<button class="btn" id="eYa" style="width:100%;margin-top:12px">Subir ahora</button>' : ''}
+    <p class="chico" style="margin-top:14px">Última vez con internet: ${S.ultimaRed || S.catEn ? fHora(S.ultimaRed || S.catEn) : '—'} · Versión ${VERSION}</p>`);
+  const fila = (titulo, detalle, monto, error, quitar) => { const d = document.createElement('div'); d.className = 'fila';
+    d.innerHTML = `<div class="n"><b></b><div class="chico"></div>${error ? '<div class="mal" style="font-size:14px"></div>' : ''}</div><b>${monto}</b>${error ? '<button class="borrar" aria-label="Quitar">🗑</button>' : ''}`;
+    d.querySelector('b').textContent = titulo; d.querySelector('.chico').textContent = detalle; if (error) { d.querySelector('.mal').textContent = 'No entró: ' + error; d.querySelector('.borrar').onclick = quitar; }
+    h.querySelector('#eLis').appendChild(d); };
+  const saca = (k, lista, id, que) => { if (!confirm(`¿Quitar ${que}? No quedará anotado en ninguna parte.`)) return; guardar(k, lista().filter(x => x.id !== id)); avisoCola(); verEstado(); };
+  nu.forEach(c => fila('Persona nueva: ' + c.nombre, 'para los fiados', '', c.error, () => saca('clientesNuevos', nuevosPend, c.id, 'a ' + c.nombre)));
+  vs.forEach(v => fila(v.items.map(i => i.cant + '× ' + i.nombre).join(', '), fHora(v.creado_en) + (v.vendedor ? ' · ' + v.vendedor : '') + (+v.fiado_usd > 0 ? ' · fiado a ' + nom(v.cliente_id) : ''), fU(v.total_usd), v.error, () => saca('cola', cola, v.id, 'esta venta')));
+  ab.forEach(a => fila('Pago de ' + nom(a.cliente_id), fHora(a.hora), fU(a.monto_usd), a.error, () => saca('abonosPend', abonosPend, a.id, 'este pago')));
+  const ya = h.querySelector('#eYa'); if (ya) ya.onclick = async () => { ya.disabled = true; ya.textContent = 'Subiendo…'; await enviarCola(true); if (faltaSubir()) { toast(S.sinSenal ? 'Todavía no hay internet. Queda guardado.' : 'Quedan ' + faltaSubir() + ' por subir', 3000); if (h.querySelector('#eYa')) verEstado(); } else { cerrarHoja(); toast('✓ Todo subido'); } };
+  loQueFalta().then(f => { const e = h.querySelector('#eApp'); if (!e) return;
+    e.innerHTML = f.length ? `⏳ Faltan ${f.length} fotos o archivos por guardar. Se bajan solos cuando hay internet.` : '✓ La app está completa en este teléfono: abre y vende sin internet.'; if (f.length) guardarEnTelefono(); }).catch(() => {});
+}
+$('aviso').onclick = verEstado; $('hTasa').parentElement.onclick = verEstado;
+window.addEventListener('online', () => { enviarCola(); if (S.pin) cargarCatalogo(); guardarEnTelefono(); });
+setInterval(() => enviarCola(), 30000);
+
+/* ---------- LA APP COMPLETA EN EL TELÉFONO (fotos, letras y dibujos) ---------- */
+function archivosApp() {
+  const letras = ['poppins-500', 'poppins-700', 'poppins-800', 'lobster-400'].map(x => `letras/${x}.woff2`), otras = ['fredoka-500', 'nunito-600'].map(x => `letras/${x}.woff2`);
+  const fotos = [...CAT.productos.filter(p => p.activo), ...(CAT.existencias || []), ...CAT.productos].map(x => fotoUrl(x.foto)).filter(Boolean);
+  return [...new Set([...letras, 'icono-192.png', ...fotos, 'manifest.json', 'logo.jpg', ...otras].map(u => new URL(u, location.href).href))];
+}
+const noHay = new Set();   // fotos que ya no existen: no se siguen buscando
+async function loQueFalta() {
+  const sal = []; for (const u of archivosApp()) if (!noHay.has(u) && !(await caches.match(u, { ignoreVary: true }))) sal.push(u); return sal;
+}
+async function guardarEnTelefono() {   // de a una y por detrás, para no quitarle la señal a las ventas
+  if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller || guardarEnTelefono.ocupado || !S.pin) return;
+  guardarEnTelefono.ocupado = true;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration(); let fallos = 0;
+    for (const u of await loQueFalta()) {
+      if (!reg || reg.installing || reg.waiting) throw 0;   // primero toma el mando la versión nueva; después se sigue bajando
+      const ct = new AbortController(), id = setTimeout(() => ct.abort(), 60000);
+      try { const r = await fetch(u, { signal: ct.signal, priority: 'low' }); if (r.status === 404 || r.status === 400) noHay.add(u); await r.blob(); fallos = 0; }
+      catch (e) { if (++fallos > 1) throw e; } finally { clearTimeout(id); }   // una foto mala no frena a las demás; dos seguidas = no hay señal
+    }
+    const falta = (await loQueFalta()).length; guardarEnTelefono.falta = falta;
+    if (!falta && LS.get('completa', '') !== VERSION) { LS.poner('completa', VERSION); toast('✓ App guardada: ya abre y vende sin internet', 4000); }
+  } catch { guardarEnTelefono.falta = 1; } finally { guardarEnTelefono.ocupado = false; }
+}
+setInterval(() => { if (guardarEnTelefono.falta) guardarEnTelefono(); }, 60000);
+
+/* ---------- EL PEDIDO A MEDIAS NO SE PIERDE ---------- */
+// Si se cierra la app para revisar un pago móvil, al volver sigue el mismo pedido (hasta media hora).
+function guardarPedido() {
+  if (!S.yo) return;
+  if (!Object.keys(S.carrito).length) return LS.quitar('pedido');
+  LS.poner('pedido', { t: Date.now(), quien: S.yo.id, carrito: S.carrito, sinTope: !!S.sinTope, cobro: vista === 'cobrar' ? { usd: $('pagoUsd').value, bs: $('pagoBs').value, metodo: $('metodoBs').value, ref: $('cRef').value, vueltoEn: S.vueltoEn, fiarA: S.fiarA } : null });
+}
+function recuperarPedido(p) {
+  if (!p || p.quien !== S.yo.id || Date.now() - p.t > 30 * 60e3) return;
+  S.carrito = p.carrito || {}; S.sinTope = p.sinTope; if (!lineas().length) { S.carrito = {}; return; }
+  pintarVender();
+  if (p.cobro) { abrirCobro(); if (vista === 'cobrar') { $('metodoBs').value = p.cobro.metodo || $('metodoBs').value; $('pagoUsd').value = p.cobro.usd || ''; $('pagoBs').value = p.cobro.bs || ''; $('cRef').value = p.cobro.ref || ''; S.vueltoEn = p.cobro.vueltoEn || 'usd'; S.fiarA = p.cobro.fiarA ? { ...p.cobro.fiarA, id: S.idReal[p.cobro.fiarA.id] || p.cobro.fiarA.id } : null; calcCobro(); } }
+  toast('Seguimos con el pedido que tenías', 3000);
+}
 
 /* ---------- VENDER ---------- */
 // Orden fijo de las categorías: churros a la izquierda, luego pastelitos y tequeños, bebidas de último.
@@ -638,18 +790,21 @@ function pintarCarrito() {
   if (cu.ahorro > 0) { const o = document.createElement('div'); o.className = 'oferta'; o.textContent = 'Oferta por par aplicada: −' + fB(cu.ahorro); c.insertBefore(o, c.lastChild); }
   $('bTotU').textContent = fU(cu.totalUsd); $('bTotB').textContent = fB(cu.totalBs);
   $('bCobrar').disabled = !cu.totalBs || !tasa();
+  if (!ls.length) S.sinTope = false; guardarPedido();
 }
 
 /* ---------- COBRAR ---------- */
 function faltaStock() {  // devuelve el primer problema del pedido contra las existencias, o null
   for (const ex of (CAT.existencias || []).filter(e => e.activo && e.controlada)) {
     const u = enCarrito(ex), q = quedan(ex);
-    if (u > q) return `de «${ex.nombre}» el pedido usa ${fN(u)} y solo quedan ${fN(Math.max(0, q))}`;
+    if (u > 0 && u > q) return `de «${ex.nombre}» el pedido usa ${fN(u)} y solo quedan ${fN(Math.max(0, q))}`;
   }
   return null;
 }
 function abrirCobro() {
-  const f = faltaStock(); if (f) { alert('🚫 No se puede cobrar: ' + f + '.\n\nQuita productos del pedido o carga más en Existencias.'); return; }
+  const f = S.sinTope ? null : faltaStock();
+  if (f && S.sinSenal) { if (!confirm(`Según este teléfono, ${f}. Sin internet no se puede confirmar.\n\n¿Cobrar igual?`)) return; S.sinTope = true; }
+  else if (f) { alert('🚫 No se puede cobrar: ' + f + '.\n\nQuita productos del pedido o carga más en Existencias.'); return; }
   ver('cobrar');
   const cu = cuenta();
   $('cTotU').textContent = fU(cu.totalUsd); $('cTotB').textContent = fB(cu.totalBs);
@@ -678,6 +833,7 @@ function calcCobro() {
   document.querySelectorAll('[data-vu]').forEach(b => { b.className = 'btn ' + (b.dataset.vu === S.vueltoEn ? 'cafe' : 'sec'); });
   $('cConfirmar').disabled = (falta && !S.fiarA) || faltaRef;
   $('cConfirmar').textContent = falta && S.fiarA ? 'Guardar venta fiada' : 'Guardar venta';
+  guardarPedido();
 }
 $('pagoUsd').oninput = calcCobro; $('pagoBs').oninput = calcCobro; $('metodoBs').onchange = calcCobro; $('cRef').oninput = calcCobro;
 $('cFiar').onclick = () => elegirCliente(c => { S.fiarA = c; calcCobro(); });
@@ -687,8 +843,9 @@ document.querySelectorAll('[data-vu]').forEach(b => b.onclick = () => { S.vuelto
 $('cVolver').onclick = () => ver('vender');
 $('bCobrar').onclick = abrirCobro;
 $('bTot').onclick = () => { if (lineas().length) { ver('vender'); $('carrito').scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
-$('cConfirmar').onclick = async () => {
+$('cConfirmar').onclick = () => {
   const t = tasa(), cu = cuenta(), tu = cu.totalUsd, tb = cu.totalBs;
+  if (!cu.ls.length) return;   // doble toque: la venta ya se guardó
   let pu = Number($('pagoUsd').value) || 0, pb = Number($('pagoBs').value) || 0;
   const difBs = r2(pu * t + pb - tb);
   const fiado = difBs <= -0.5 && S.fiarA ? r2(-difBs / t) : 0;
@@ -702,8 +859,8 @@ $('cConfirmar').onclick = async () => {
     pago_usd: r2(pu), pago_bs: r2(pb), metodo_bs: pb > 0 ? $('metodoBs').value : null, vuelto_usd: r2(vueltoUsd),
     items: cu.ls.map(l => ({ id: l.id, nombre: l.nombre, cant: l.cant, precio_usd: l.precio_usd, precio_bs: l.precio_bs })), oferta_bs: cu.ahorro,
     referencia: pb > 0 && REF_METODOS[$('metodoBs').value] ? $('cRef').value.trim() : null,
-    fiado_usd: fiado, cliente_id: fiado ? S.fiarA.id : null };
-  const q = cola(); q.push(venta); LS.set('cola', q);
+    fiado_usd: fiado, cliente_id: fiado ? S.idReal[S.fiarA.id] || S.fiarA.id : null, vendedor_id: S.yo.id, vendedor: S.yo.nombre };
+  if (!guardar('cola', [...cola(), venta])) return alert('⚠️ El teléfono está lleno y la venta NO se guardó.\n\nBorra fotos o videos del teléfono y toca otra vez «Guardar venta». El pedido sigue aquí.');
   const quien = fiado ? S.fiarA.nombre : null;
   S.carrito = {}; S.fiarA = null; ver('vender'); pintarVender();
   toast(fiado ? `✓ Venta guardada · fiado ${fU(fiado)} a ${quien}` : '✓ Venta guardada', 3000);
@@ -717,13 +874,33 @@ $('calcBs').oninput = () => { const v = Number($('calcBs').value); $('calcUsd').
 /* ---------- RESUMEN ---------- */
 function rango(fechaStr) { const d = new Date(fechaStr + 'T00:00:00'); const h = new Date(d); h.setDate(h.getDate() + 1); return [d.toISOString(), h.toISOString()]; }
 function hoyStr(menos = 0) { const d = new Date(); d.setDate(d.getDate() - menos); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-async function cargarResumen() {
+function conLoMio(r, en, f) {   // lo del servidor más lo de este teléfono que ahí todavía no sale
+  const [d, h] = rango(f), ya = new Set(r.ventas.map(v => v.id)), dentro = t => t >= d && t < h, cs = clientesVista(), nom = id => (cs.find(c => c.id === id) || {}).nombre || '?';
+  const mias = sinContar(en).filter(v => !ya.has(v.id) && dentro(v.creado_en)).map(v => ({ ...v, hora: v.creado_en, vendedor: v.vendedor || S.yo.nombre, vendedor_id: v.vendedor_id || S.yo.id, anulada: false, cliente: v.cliente_id ? nom(v.cliente_id) : null, sinSubir: !v.enviada, local: true, puede_borrar: false }));
+  const ab = abonosSinContar(en).filter(a => dentro(a.hora)).map(a => ({ cliente: nom(a.cliente_id), monto_usd: a.monto_usd, pago_usd: a.pago_usd, pago_bs: a.pago_bs, metodo: a.metodo, referencia: a.referencia }));
+  const pv = r.por_vendedor.map(x => ({ ...x }));
+  mias.forEach(v => { let x = pv.find(y => y.nombre === v.vendedor); if (!x) pv.push(x = { nombre: v.vendedor, ventas: 0, total_usd: 0, total_bs: 0, recibido_usd: 0, recibido_bs: 0, fiado_usd: 0 });
+    x.ventas = +x.ventas + 1; x.total_usd = +x.total_usd + +v.total_usd; x.total_bs = +x.total_bs + +v.total_bs; x.recibido_usd = +x.recibido_usd + +v.pago_usd - +v.vuelto_usd; x.recibido_bs = +x.recibido_bs + +v.pago_bs; x.fiado_usd = +x.fiado_usd + +(v.fiado_usd || 0); });
+  return { ventas: [...mias, ...r.ventas].sort((a, b) => new Date(b.hora) - new Date(a.hora)), por_vendedor: pv, abonos: [...ab, ...(r.abonos || [])] };
+}
+async function cargarResumen() {   // primero lo guardado en el teléfono, al instante; después lo del servidor
   const f = $('rFecha').value || hoyStr(); $('rFecha').value = f;
   document.querySelectorAll('[data-dia]').forEach(b => b.classList.toggle('on', hoyStr(+b.dataset.dia) === f));
-  const [desde, hasta] = rango(f);
+  const [desde, hasta] = rango(f), nada = { ventas: [], por_vendedor: [], abonos: [] }, g = LS.get('resumenes', {})[f], t0 = Date.now();
+  const aqui = () => conLoMio(g ? g.r : nada, g ? g.en : 0, f), hay = g || aqui().ventas.length;
+  if (hay) pintarResumen(f, aqui(), '<div class="guardado">Actualizando…</div>');
+  else { ['rVend', 'rProductos', 'rLista'].forEach(id => $(id).innerHTML = ''); $('rTotales').innerHTML = '<div class="tarjeta chico">Cargando…</div>'; }
+  let r; try { r = await rpc('resumen', { p_pin: S.pin, p_desde: desde, p_hasta: hasta }); if (!r || !r.ventas) throw new Error('sin datos'); }
+  catch (e) {
+    if ($('rFecha').value !== f) return; S.sinSenal = !e.servidor; avisoCola();
+    if (e.servidor) { $('rTotales').innerHTML = `<div class="tarjeta mal">${esc(msg(e))}</div>`; return; }
+    return pintarResumen(f, aqui(), `<div class="guardado">📡 Sin internet. ${g ? `Esto es lo guardado en este teléfono el ${fHora(g.en)}, más lo que vendiste después aquí.` : 'Solo sale lo vendido en este teléfono.'}</div>`);
+  }
+  const m = LS.get('resumenes', {}); m[f] = { en: t0, r }; Object.keys(m).sort().slice(0, -5).forEach(k => delete m[k]); LS.poner('resumenes', m);
+  if ($('rFecha').value === f) pintarResumen(f, conLoMio(r, t0, f), '');
+}
+function pintarResumen(f, r, nota) {
   ['rVend', 'rProductos', 'rLista'].forEach(id => $(id).innerHTML = '');
-  $('rTotales').innerHTML = '<div class="tarjeta chico">Cargando…</div>';
-  let r; try { r = await rpc('resumen', { p_pin: S.pin, p_desde: desde, p_hasta: hasta }); } catch (e) { $('rTotales').innerHTML = `<div class="tarjeta mal">${esc(msg(e))}</div>`; return; }
   const vs = r.ventas.filter(v => !v.anulada);
   const totU = vs.reduce((a, v) => a + +v.total_usd, 0), totB = vs.reduce((a, v) => a + +v.total_bs, 0);
   const caja = vs.reduce((a, v) => a + +v.pago_usd - +v.vuelto_usd, 0);
@@ -732,13 +909,13 @@ async function cargarResumen() {
   const fiadoTot = vs.reduce((a, v) => a + +(v.fiado_usd || 0), 0), abs = r.abonos || [];
   const abU = abs.reduce((a, x) => a + +x.monto_usd, 0);
   const dia = f === hoyStr() ? 'hoy' : f === hoyStr(1) ? 'ayer' : 'el ' + new Date(f + 'T12:00:00').toLocaleDateString('es-VE', { day: 'numeric', month: 'long' });
-  const pend = cola().length ? `<div class="tarjeta mal" style="margin-bottom:10px">⏳ ${cola().length} venta(s) de este teléfono todavía no se enviaron y no salen aquí.</div>` : '';
+  const sub = r.ventas.filter(v => v.sinSubir).length, pend = nota + (sub ? `<div class="guardado">⏳ ${sub === 1 ? '1 venta de este teléfono está por subir. Ya está sumada aquí.' : sub + ' ventas de este teléfono están por subir. Ya están sumadas aquí.'}</div>` : '');
   $('rTotales').innerHTML = pend + `<div class="rtot"><div class="et">Vendido ${esc(dia)}</div><div class="u">${fU(totU)}</div><div class="b">${fB(totB)}</div><div class="n">🧾 ${vs.length} venta${vs.length === 1 ? '' : 's'}</div></div>
     <div class="rtiles">
       <div class="rtile"><div class="ic">💵</div><div class="et">Dólares en la caja</div><div class="v">${fU(caja)}</div><div class="det">Efectivo, ya restado el vuelto</div></div>
       <div class="rtile"><div class="ic">📱</div><div class="et">Bolívares (neto)</div><div class="v">${fB(bsTot)}</div><div class="det">${Object.entries(met).sort((x, y) => y[1] - x[1]).map(([m, b]) => esc(m) + ': ' + fB(b)).join('<br>') || 'Nada en bolívares'}</div></div>
       ${fiadoTot > 0 ? `<div class="rtile"><div class="ic">📒</div><div class="et">Fiado ${esc(dia)}</div><div class="v">${fU(fiadoTot)}</div><div class="det">Vendido pero todavía no pagado</div></div>` : ''}
-      ${abs.length ? `<div class="rtile"><div class="ic">🤝</div><div class="et">Pagos de fiados</div><div class="v">${fU(abU)}</div><div class="det">${abs.map(a => esc(a.cliente) + ': ' + fU(a.monto_usd) + (a.metodo ? ' (' + esc(a.metodo) + (a.referencia ? ' ref ' + esc(a.referencia) : '') + ')' : '')).join('<br>')}</div></div>` : ''}
+      ${abs.length ? `<div class="rtile"><div class="ic">🤝</div><div class="et">Pagos de fiados</div><div class="v">${fU(abU)}</div><div class="det">${abs.map(a => esc(a.cliente) + ': ' + fU(a.monto_usd) + (comoPago(a) ? ' (' + esc(comoPago(a)) + (a.referencia ? ' ref ' + esc(a.referencia) : '') + ')' : '')).join('<br>')}</div></div>` : ''}
     </div>`;
   if (r.por_vendedor.length) {
     $('rVend').innerHTML = '<div class="rsec">Por vendedor</div>' + r.por_vendedor.map(v => `<div class="rvend"><div class="av">${esc((v.nombre || '?').trim()[0].toUpperCase())}</div><div class="nm">${esc(v.nombre)}<small>${v.ventas} venta${v.ventas == 1 ? '' : 's'} · caja ${fU(v.recibido_usd)}${+v.fiado_usd > 0 ? ' · fiado ' + fU(v.fiado_usd) : ''}</small></div><div class="tt">${fU(v.total_usd)}<small>${fB(v.total_bs)}</small></div></div>`).join('');
@@ -752,12 +929,16 @@ async function cargarResumen() {
     const [hh, ap] = new Date(v.hora).toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }).split(/\s(.+)/);
     const pago = [v.pago_usd > 0 ? '💵 ' + fU(v.pago_usd) + ' efectivo' : '', v.pago_bs > 0 ? '📱 ' + fB(v.pago_bs) + ' ' + (v.metodo_bs || '') : ''].filter(Boolean).join(' + ') + (v.pago_bs < 0 ? ' · vuelto ' + fB(-v.pago_bs) : '');
     d.innerHTML = `<div class="hr">${esc(hh)}<small>${esc(ap || '')}</small></div>
-      <div class="dt">${v.items.map(i => `<b>${i.cant}× ${esc(i.nombre)}</b>`).join('')}${pago || v.vuelto_usd > 0 ? `<div class="pg">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}</div>` : ''}${v.referencia ? `<span class="ref">🧾 Ref. ${esc(v.referencia)}</span> ` : ''}${+v.fiado_usd > 0 ? `<span class="fia">📒 Fiado ${fU(v.fiado_usd)} a ${esc(v.cliente || '?')}</span>` : ''}${!v.anulada && v.metodo_bs === 'Punto de venta' && +v.pago_bs > 0 && !v.referencia ? '<span class="fia" style="background:#fee2e2;color:#991b1b">⚠️ Falta el código del punto</span>' : ''}<div class="qn">👤 ${esc(v.vendedor)}${v.editada_por ? ' · ✏️ corregida por ' + esc(v.editada_por) : ''}${v.anulada ? ' · BORRADA' + (v.anulada_por ? ' por ' + esc(v.anulada_por) : '') : ''}</div></div>
+      <div class="dt">${v.items.map(i => `<b>${i.cant}× ${esc(i.nombre)}</b>`).join('')}${pago || v.vuelto_usd > 0 ? `<div class="pg">${esc(pago)}${v.vuelto_usd > 0 ? ' · vuelto ' + fU(v.vuelto_usd) : ''}</div>` : ''}${v.referencia ? `<span class="ref">🧾 Ref. ${esc(v.referencia)}</span> ` : ''}${+v.fiado_usd > 0 ? `<span class="fia">📒 Fiado ${fU(v.fiado_usd)} a ${esc(v.cliente || '?')}</span>` : ''}${!v.anulada && v.metodo_bs === 'Punto de venta' && +v.pago_bs > 0 && !v.referencia ? '<span class="fia" style="background:#fee2e2;color:#991b1b">⚠️ Falta el código del punto</span>' : ''}<div class="qn">👤 ${esc(v.vendedor)}${v.editada_por ? ' · ✏️ corregida por ' + esc(v.editada_por) : ''}${v.anulada ? ' · BORRADA' + (v.anulada_por ? ' por ' + esc(v.anulada_por) : '') : ''}</div>${v.sinSubir ? '<span class="sinsubir">⏳ Guardada aquí, por subir</span>' : ''}</div>
       <div class="mt">${fU(v.total_usd)}<small>${fB(v.total_bs)}</small></div>`;
-    if (!v.anulada && (S.yo.es_admin || v.vendedor_id === S.yo.id)) { const b = document.createElement('button'); b.className = 'an ed';
+    if (v.sinSubir) { const b = document.createElement('button'); b.className = 'an'; b.textContent = '🗑 Borrar';
+      b.onclick = () => { if (!confirm(`¿Borrar esta venta?\n\n${v.items.map(i => i.cant + '× ' + i.nombre).join(', ')}\n${fU(v.total_usd)}\n\nTodavía no se ha subido: no quedará anotada en ninguna parte.`)) return;
+        guardar('cola', cola().filter(x => x.id !== v.id)); dejarEncargo(); avisoCola(); toast('Venta borrada'); pintarVender(); cargarResumen(); };
+      d.querySelector('.mt').appendChild(document.createElement('br')); d.querySelector('.mt').appendChild(b); }
+    if (!v.local && !v.anulada && (S.yo.es_admin || v.vendedor_id === S.yo.id)) { const b = document.createElement('button'); b.className = 'an ed';
       b.textContent = S.yo.es_admin ? '✏️ Corregir' : '✍️ Código'; b.onclick = () => editarVenta(v);
       d.querySelector('.mt').appendChild(document.createElement('br')); d.querySelector('.mt').appendChild(b); }
-    if (v.puede_borrar ?? (S.yo.es_admin && !v.anulada)) { const b = document.createElement('button'); b.className = 'an'; b.textContent = '🗑 Borrar';
+    if (!v.local && (v.puede_borrar ?? (S.yo.es_admin && !v.anulada))) { const b = document.createElement('button'); b.className = 'an'; b.textContent = '🗑 Borrar';
       b.onclick = async () => {
         const det = v.items.map(i => i.cant + '× ' + i.nombre).join(', ');
         if (!confirm(`¿Borrar esta venta?\n\n${det}\n${fU(v.total_usd)} · ${fB(v.total_bs)}\n\nYa no se sumará en el total y lo vendido vuelve a las existencias.`)) return;
@@ -797,11 +978,23 @@ async function cargarAdmin() {
   } catch (e) { $('aVend').textContent = msg(e); }
   pintarProductosAdmin();
 }
-$('aTasaGuardar').onclick = async () => { const v = Number($('aTasa').value); if (!(v > 0)) return toast('Escribe la tasa'); try { await rpc('guardar_tasa', { p_pin: S.pin, p_tasa: v, p_fuente: 'manual' }); toast('Tasa guardada'); $('aTasa').value = ''; await cargarCatalogo(); cargarAdmin(); } catch (e) { toast(msg(e)); } };
+$('aTasaGuardar').onclick = async () => { const v = Number($('aTasa').value); if (!(v > 0)) return toast('Escribe la tasa'); try { await rpc('guardar_tasa', { p_pin: S.pin, p_tasa: v, p_fuente: 'manual' }); toast('Tasa guardada'); $('aTasa').value = ''; await cargarCatalogo(); cargarAdmin(); } catch (e) { if (e.servidor) return toast(msg(e));
+  if (!confirm(`Sin internet. ¿Uso ${fB(v)} por dólar solo en este teléfono hasta que vuelva la señal?`)) return;
+  CAT.tasa = { bs_por_usd: v, fuente: 'puesta a mano en este teléfono', creado_en: new Date().toISOString() }; LS.poner('catalogo', CAT); catTxt = firmaCat(); $('aTasa').value = ''; pintarTodo(); cargarAdmin(); } };
 $('aVAgregar').onclick = async () => { const n = $('aVNombre').value.trim(), p = $('aVPin').value.trim(); if (!n || !p) return toast('Falta nombre o clave'); if (!claveOk(p)) return toast(MENSAJES.CLAVE_FORMATO); try { await rpc('guardar_vendedor', { p_pin: S.pin, p: { nombre: n, pin: p } }); $('aVNombre').value = ''; $('aVPin').value = ''; toast('Vendedor agregado'); await cargarAdmin(); mostrarCompartir(n, p); } catch (e) { toast(msg(e)); } };
 $('aPNuevo').onclick = () => abrirProducto(null);
 $('aPBusca').oninput = () => pintarProductosAdmin();
-function salir() { if (cola().length && !confirm('Hay ventas sin enviar en este teléfono. Si sales se pierden. ¿Salir igual?')) return; localStorage.clear(); location.reload(); }
+// Al salir se borran solo los datos de esta app, y nunca lo que falta por subir.
+const DATOS = ['pin', 'yo', 'catalogo', 'catalogoEn', 'clientes', 'clientesEn', 'cuentas', 'resumenes', 'enviadas', 'abonosEnv', 'avisos', 'avisosVistos', 'pedido'];
+function salir() {
+  const n = faltaSubir(); if (n && !confirm(`Hay ${n} por subir. Se quedan guardadas en este teléfono y se suben cuando vuelvas a entrar.\n\n¿Cerrar la sesión?`)) return;
+  LS.quitar(...DATOS); if ('caches' in window) caches.delete('churrikos-encargo').finally(() => location.reload()); else location.reload();
+}
+function claveCambiada() {   // un dueño cambió la clave: se pide la nueva; las ventas y el pedido siguen en el teléfono
+  if (!S.pin) return; S.pin = null; LS.quitar('pin', 'yo');
+  try { sessionStorage.setItem('avisoEntrada', 'Esta clave ya no sirve. Escribe la nueva.' + (faltaSubir() ? ' Lo que falta por subir sigue guardado en este teléfono.' : '')); } catch {}
+  location.reload();
+}
 $('salir').onclick = salir;
 
 /* ---------- OFERTAS ---------- */
@@ -831,9 +1024,9 @@ $('oPublicar').onclick = async () => {
 const claveOk = p => /^\d{4,6}$/.test(p);
 const fN = n => Number(n).toLocaleString('es-VE', { maximumFractionDigits: 1 });
 function exDe(p) { return p.existencia_id ? (CAT.existencias || []).find(e => e.id === p.existencia_id && e.activo && e.controlada) : null; }
-function quedan(ex) {  // lo del servidor menos lo vendido en este teléfono que aún no se envió
+function quedan(ex) {  // lo último que dijo el servidor menos lo vendido después en este teléfono
   let pend = 0;
-  cola().forEach(v => (v.items || []).forEach(i => { const p = CAT.productos.find(x => x.id === i.id); if (p && p.existencia_id === ex.id) pend += i.cant * Number(p.unidades || 1); }));
+  sinContar(S.catEn).forEach(v => (v.items || []).forEach(i => { const p = CAT.productos.find(x => x.id === i.id); if (p && p.existencia_id === ex.id) pend += i.cant * Number(p.unidades || 1); }));
   return Number(ex.quedan) - pend;
 }
 const uniDe = p => Number(p.unidades || 1);
@@ -845,7 +1038,13 @@ function avisoSinStock(p) {
   if (navigator.vibrate) navigator.vibrate(200);
   alert(`🚫 No se puede vender «${p.nombre}».\n\n${p.nombre} lleva ${fN(uniDe(p))} y de «${ex.nombre}» ${l ? 'solo quedan ' + fN(l) : 'no queda nada'}${enCarrito(ex) ? ' (contando lo que ya está en el pedido)' : ''}.\n\nCuando llegue más, un dueño lo carga en Existencias → «➕ Llegaron».`);
 }
-function agregar(p) { if (!puedeAgregar(p)) return avisoSinStock(p); S.carrito[p.id] = (S.carrito[p.id] || 0) + 1; pintarVender(); }
+function agregar(p) {
+  if (!puedeAgregar(p) && !S.sinTope) {
+    if (!S.sinSenal) return avisoSinStock(p);
+    if (!confirm(`Según este teléfono ya no alcanza para «${p.nombre}», pero sin internet no se puede confirmar.\n\n¿Lo vendes igual?`)) return;
+    S.sinTope = true;   // solo para este pedido
+  }
+  S.carrito[p.id] = (S.carrito[p.id] || 0) + 1; pintarVender(); }
 function pintarStockAviso() {
   const bajos = (CAT.existencias || []).filter(e => e.activo && e.controlada && quedan(e) <= e.alerta);
   $('stockAviso').innerHTML = bajos.map(e => `<div class="stockav">${quedan(e) <= 0 ? '❌ Se acabó' : '⚠️ Quedan ' + fN(quedan(e))}: ${esc(e.nombre)}. Hay que reponer.</div>`).join('');
@@ -868,8 +1067,8 @@ async function subirFoto(file) {
   const k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight));
   const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
   c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-  const res = await fetch(FN_URL + 'subir-foto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: S.pin, imagen: c.toDataURL('image/jpeg', 0.82) }) });
-  const d = await res.json().catch(() => ({}));
+  const { res, txt } = await pedirRed(FN_URL + 'subir-foto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: S.pin, imagen: c.toDataURL('image/jpeg', 0.82) }) }, 90000);
+  let d = {}; try { d = JSON.parse(txt); } catch {}
   if (!res.ok || !d.url) { const e = new Error(d.error || 'SUBIDA'); e.servidor = true; throw e; }
   return d.url;
 }
@@ -1204,14 +1403,40 @@ function editarVenta(v) {
 
 /* ---------- FIADOS ---------- */
 const fFecha = h => new Date(h).toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit' });
-async function cargarClientes() {
-  try { const cs = await rpc('clientes_lista', { p_pin: S.pin }); LS.set('clientes', cs); return cs; }
-  catch (e) { return LS.get('clientes', []); }
+async function cargarClientes() {   // devuelve true si llegaron del servidor
+  const t0 = Date.now();
+  try { const cs = await rpc('clientes_lista', { p_pin: S.pin }); if (!Array.isArray(cs)) return false; LS.poner('clientes', cs); LS.poner('clientesEn', t0); traerCuentas(cs); return true; }
+  catch { return false; }
 }
-async function crearCliente(nombre) {
+function clientesVista() {   // la última lista, más lo fiado y lo pagado después en este teléfono
+  const en = LS.get('clientesEn', 0), mas = {}, ult = {}, suma = (id, m, h) => { if (!id) return; mas[id] = (mas[id] || 0) + m; if (!ult[id] || h > ult[id]) ult[id] = h; };
+  sinContar(en).forEach(v => { if (+v.fiado_usd > 0) suma(v.cliente_id, +v.fiado_usd, v.creado_en); });
+  abonosSinContar(en).forEach(a => suma(a.cliente_id, -a.monto_usd, a.hora));
+  return [...LS.get('clientes', []), ...nuevosPend().map(c => ({ id: c.id, nombre: c.nombre, deuda: 0, ultimo: null }))]
+    .map(c => mas[c.id] ? { ...c, deuda: r2(+c.deuda + mas[c.id]), ultimo: ult[c.id] } : c).sort((a, b) => b.deuda - a.deuda || a.nombre.localeCompare(b.nombre, 'es'));
+}
+function crearCliente(nombre) {   // queda en el teléfono al momento; el servidor le pone su número cuando haya internet
   nombre = (nombre || '').trim(); if (!nombre) { toast('Escribe el nombre'); return null; }
-  try { const r = await rpc('guardar_cliente', { p_pin: S.pin, p: { nombre } }); await cargarClientes(); return { id: r.id, nombre }; }
-  catch (e) { toast(msg(e)); return null; }
+  const ya = clientesVista().find(c => sinAcento(c.nombre) === sinAcento(nombre)); if (ya) return { id: ya.id, nombre: ya.nombre };
+  const c = { id: 'nuevo-' + uuid(), nombre }; if (!guardar('clientesNuevos', [...nuevosPend(), c])) { alert('⚠️ El teléfono está lleno. Borra fotos o videos y prueba otra vez.'); return null; }
+  setTimeout(enviarCola, 0); return { id: c.id, nombre };
+}
+// La cuenta de cada persona que debe también se guarda, para verla y cobrarla sin internet.
+function guardarCuenta(id, r, en) { const m = LS.get('cuentas', {}); m[id] = { en, r }; Object.keys(m).sort((a, b) => m[b].en - m[a].en).slice(60).forEach(k => delete m[k]); LS.poner('cuentas', m); }
+async function traerCuentas(cs) {
+  if (traerCuentas.ocupado) return; traerCuentas.ocupado = true;
+  try {
+    const m = LS.get('cuentas', {});
+    for (const c of cs.filter(c => +c.deuda > 0 && (!m[c.id] || +m[c.id].r.deuda !== +c.deuda || (c.ultimo && new Date(c.ultimo) > m[c.id].en))).slice(0, 40)) { const t0 = Date.now(), r = await rpc('cuenta_cliente', { p_pin: S.pin, p_id: c.id }); if (r && r.movs) guardarCuenta(c.id, r, t0); }
+  } catch {} finally { traerCuentas.ocupado = false; }
+}
+function cuentaVista(id) {
+  const g = LS.get('cuentas', {})[id], c = LS.get('clientes', []).find(x => x.id === id) || nuevosPend().find(x => x.id === id), en = g ? g.en : LS.get('clientesEn', 0);
+  const r = g ? g.r : { cliente: { id, nombre: c ? c.nombre : '?', telefono: c && c.telefono }, deuda: c && +c.deuda || 0, movs: [] };
+  const vs = sinContar(en).filter(v => v.cliente_id === id && +v.fiado_usd > 0).map(v => ({ tipo: 'fiado', hora: v.creado_en, monto_usd: +v.fiado_usd, total_usd: v.total_usd, items: v.items, vendedor: v.vendedor || S.yo.nombre, sinSubir: !v.enviada }));
+  const ab = abonosSinContar(en).filter(a => a.cliente_id === id).map(a => ({ tipo: 'abono', id: a.id, hora: a.hora, monto_usd: +a.monto_usd, pago_usd: a.pago_usd, pago_bs: a.pago_bs, metodo: a.metodo, referencia: a.referencia, vendedor: S.yo.nombre, sinSubir: !a.enviada }));
+  const mov = m => { const a = m.tipo === 'abono' && m.pago_usd === undefined && _envMem.abonos.find(x => x.id === m.id); return a ? { ...m, pago_usd: a.pago_usd, pago_bs: a.pago_bs } : m; };   // cuánto dio en cada moneda
+  return { cliente: r.cliente, deuda: r2(+r.deuda + vs.reduce((x, m) => x + m.monto_usd, 0) - ab.reduce((x, m) => x + m.monto_usd, 0)), movs: [...r.movs.map(mov), ...vs, ...ab].sort((a, b) => new Date(a.hora) - new Date(b.hora)), en, completa: !!g };
 }
 function elegirCliente(alElegir) {
   const h = abrirHoja(`<h3 style="margin-top:0">📒 ¿A quién le fías?</h3>
@@ -1223,16 +1448,16 @@ function elegirCliente(alElegir) {
     const exacto = cs.some(c => sin(c.nombre) === sin(q));
     h.querySelector('#ecLista').innerHTML = '';
     if (q && !exacto) { const b = document.createElement('button'); b.className = 'btn cafe'; b.style.width = '100%'; b.style.marginBottom = '8px'; b.textContent = '➕ Nueva persona: ' + q;
-      b.onclick = async () => { const c = await crearCliente(q); if (c) { cerrarHoja(); alElegir(c); } }; h.querySelector('#ecLista').appendChild(b); }
+      b.onclick = () => { const c = crearCliente(q); if (c) { cerrarHoja(); alElegir(c); } }; h.querySelector('#ecLista').appendChild(b); }
     lis.forEach(c => { const d = document.createElement('div'); d.className = 'cli ' + (+c.deuda > 0 ? 'debe' : 'pagado');
-      d.innerHTML = `<div class="nm"></div><div class="dd">${+c.deuda > 0 ? 'debe ' + fU(c.deuda) : 'al día'}</div>`; d.querySelector('.nm').textContent = c.nombre;
+      d.innerHTML = `<div class="nm"></div><div class="dd">${+c.deuda > 0 ? 'debe ' + fU(c.deuda) : +c.deuda < 0 ? 'a favor ' + fU(-c.deuda) : 'al día'}</div>`; d.querySelector('.nm').textContent = c.nombre;
       d.onclick = () => { cerrarHoja(); alElegir({ id: c.id, nombre: c.nombre }); }; h.querySelector('#ecLista').appendChild(d); });
     if (!q && !cs.length) h.querySelector('#ecLista').innerHTML = '<p class="chico">Todavía no hay nadie. Escribe el nombre arriba para agregarlo.</p>';
   };
-  let cs = LS.get('clientes', []); pintar(cs);
+  let cs = clientesVista(); pintar(cs);
   h.querySelector('#ecBuscar').oninput = () => pintar(cs);
-  cargarClientes().then(x => { cs = x; pintar(cs); });
-  setTimeout(() => h.querySelector('#ecBuscar').focus(), 200);
+  cargarClientes().then(ok => { if (ok && h.querySelector('#ecBuscar')) { cs = clientesVista(); pintar(cs); } });
+  setTimeout(() => { const i = h.querySelector('#ecBuscar'); if (i) i.focus(); }, 200);
 }
 async function pintarFiados() {
   const sin = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -1242,66 +1467,133 @@ async function pintarFiados() {
     $('fTotal').innerHTML = `<div class="rtot"><div class="et">Te deben en total</div><div class="u">${fU(total)}</div><div class="b">${fB(total * tasa())}</div><div class="n">📒 ${n} persona${n === 1 ? '' : 's'} con deuda</div></div>`;
     $('fLista').innerHTML = lis.length ? '' : '<p class="chico">No hay nadie con ese nombre. Toca «Agregar».</p>';
     lis.forEach(c => { const d = document.createElement('div'); d.className = 'cli ' + (+c.deuda > 0 ? 'debe' : 'pagado');
-      d.innerHTML = `<div class="nm"><span></span><small>${c.ultimo ? 'último movimiento ' + fFecha(c.ultimo) : 'sin movimientos'}</small></div><div class="dd">${+c.deuda > 0 ? fU(c.deuda) : '✓ al día'}<small>${+c.deuda > 0 ? fB(c.deuda * tasa()) : ''}</small></div>`;
+      d.innerHTML = `<div class="nm"><span></span><small>${c.ultimo ? 'último movimiento ' + fFecha(c.ultimo) : 'sin movimientos'}</small></div><div class="dd">${+c.deuda > 0 ? fU(c.deuda) : +c.deuda < 0 ? 'a favor ' + fU(-c.deuda) : '✓ al día'}<small>${+c.deuda > 0 ? fB(c.deuda * tasa()) : ''}</small></div>`;
       d.querySelector('span').textContent = c.nombre; d.onclick = () => abrirCuenta(c.id); $('fLista').appendChild(d); });
   };
-  pintar(LS.get('clientes', [])); $('fBuscar').oninput = () => pintar(LS.get('clientes', []));
-  pintar(await cargarClientes());
+  pintar(clientesVista()); $('fBuscar').oninput = () => pintar(clientesVista());
+  if (await cargarClientes()) pintar(clientesVista());
 }
-$('fNuevo').onclick = async () => { const c = await crearCliente($('fBuscar').value); if (c) { $('fBuscar').value = ''; toast('Agregado: ' + c.nombre); pintarFiados(); } };
+$('fNuevo').onclick = () => { const c = crearCliente($('fBuscar').value); if (c) { $('fBuscar').value = ''; toast('Agregado: ' + c.nombre); pintarFiados(); } };
 function textoCuenta(r) {
   const t = tasa(), lin = r.movs.map(m => m.tipo === 'fiado'
     ? `• ${fFecha(m.hora)}: ${(m.items || []).map(i => i.cant + '× ' + i.nombre).join(', ')} → ${fU(m.monto_usd)}`
-    : `• ${fFecha(m.hora)}: pagaste ${fU(m.monto_usd)} ✅`);
-  return `Hola ${r.cliente.nombre} 👋 Esta es tu cuenta en Churrikos W&A 🍩\n\n${lin.join('\n')}\n\n*TOTAL A PAGAR: ${fU(r.deuda)}*${t ? ` (${fB(r.deuda * t)} a la tasa BCV de hoy)` : ''}\n\n¡Gracias por tu compra! 🙌`;
+    : `• ${fFecha(m.hora)}: pagaste ${fU(m.monto_usd)}${+m.pago_bs > 0 ? ' (' + comoPago(m) + ')' : ''} ✅`);
+  return `Hola ${r.cliente.nombre} 👋 Esta es tu cuenta en Churrikos W&A 🍩\n\n${lin.join('\n')}\n\n*${r.deuda > 0 ? 'TOTAL A PAGAR: ' + fU(r.deuda) : r.deuda < 0 ? 'TIENES A TU FAVOR: ' + fU(-r.deuda) : 'ESTÁS AL DÍA ✅'}*${t && r.deuda > 0 ? ` (${fB(r.deuda * t)} a la tasa BCV de hoy)` : ''}\n\n¡Gracias por tu compra! 🙌`;
 }
-async function abrirCuenta(id) {
-  const h = abrirHoja('<p class="chico">Cargando cuenta…</p>');
-  let r; try { r = await rpc('cuenta_cliente', { p_pin: S.pin, p_id: id }); } catch (e) { h.innerHTML = `<p class="mal">${esc(msg(e))}</p>`; return; }
-  const deb = +r.deuda;
+async function abrirCuenta(id) {   // al instante con lo guardado; después se pone al día
+  id = S.idReal[id] || id; const h = abrirHoja(''); h.dataset.cuenta = id; pintarCuenta(h, id, '');
+  if (esNuevo(id)) return;
+  const t0 = Date.now(), sigue = () => h.dataset.cuenta === id && h.querySelector('#ccPago') && !h.querySelector('#ccPago').innerHTML;   // no se redibuja si está escribiendo un pago
+  try { const r = await rpc('cuenta_cliente', { p_pin: S.pin, p_id: id }); if (!r || !r.movs) return; guardarCuenta(id, r, t0); if (sigue()) pintarCuenta(h, id, ''); }
+  catch (e) { S.sinSenal = !e.servidor; avisoCola(); if (sigue()) pintarCuenta(h, id, e.servidor ? msg(e) : 'sin'); }
+}
+function pintarCuenta(h, id, nota) {
+  const r = cuentaVista(id), deb = +r.deuda;
   h.innerHTML = `<h3 style="margin:0 0 4px">📒 ${esc(r.cliente.nombre)}</h3>
-    <div class="rtot"><div class="et">${deb > 0 ? 'Debe' : 'Está al día'}</div><div class="u">${fU(Math.max(0, deb))}</div><div class="b">${fB(Math.max(0, deb) * tasa())}</div></div>
-    <div class="dos" style="margin:10px 0;align-items:end"><button class="btn" id="ccPagar">🤝 Registrar pago</button><button class="btn wa" id="ccEnviar">📤 Enviar cuenta</button></div>
+    ${nota === 'sin' ? `<div class="guardado">📡 Sin internet. ${r.completa ? 'Cuenta guardada el ' + fHora(r.en) + ', más lo anotado después en este teléfono.' : 'Los movimientos viejos se ven cuando vuelva la señal. Puedes cobrarle igual.'}</div>` : nota ? `<div class="guardado">${esc(nota)}</div>` : ''}
+    <div class="rtot"><div class="et">${deb > 0 ? 'Debe' : deb < 0 ? 'Tiene a su favor' : 'Está al día'}</div><div class="u">${fU(Math.abs(deb))}</div><div class="b">${fB(Math.abs(deb) * tasa())}</div></div>
+    <div class="dos" style="margin:10px 0;align-items:end"><button class="btn" id="ccPagar">🤝 Pago o abono</button><button class="btn wa" id="ccEnviar">📤 Enviar cuenta</button></div>
     <div id="ccPago"></div>
     <div class="rsec">Movimientos</div><div id="ccMovs"></div>`;
   const ms = h.querySelector('#ccMovs');
   if (!r.movs.length) ms.innerHTML = '<p class="chico">Sin movimientos.</p>';
   r.movs.slice().reverse().forEach(m => { const d = document.createElement('div'); d.className = 'mov ' + m.tipo;
-    d.innerHTML = `<div class="f">${fFecha(m.hora)}</div><div class="d">${m.tipo === 'fiado' ? (m.items || []).map(i => esc(i.cant + '× ' + i.nombre)).join(', ') + `<div class="chico">fió ${esc(m.vendedor)}${+m.monto_usd < +m.total_usd ? ' · pagó una parte, se fió ' + fU(m.monto_usd) : ''}</div>` : `Pago${m.metodo ? ' (' + esc(m.metodo) + ')' : ''}${m.referencia ? ' <span class="ref">Ref. ' + esc(m.referencia) + '</span>' : ''}<div class="chico">recibió ${esc(m.vendedor || '')}</div>`}</div><div class="m">${m.tipo === 'fiado' ? '+' : '−'}${fU(m.monto_usd)}</div>`;
+    d.innerHTML = `<div class="f">${fFecha(m.hora)}</div><div class="d">${m.tipo === 'fiado' ? (m.items || []).map(i => esc(i.cant + '× ' + i.nombre)).join(', ') + `<div class="chico">fió ${esc(m.vendedor)}${+m.monto_usd < +m.total_usd ? ' · pagó una parte, se fió ' + fU(m.monto_usd) : ''}</div>` : `Pago${comoPago(m) ? ' (' + esc(comoPago(m)) + ')' : ''}${m.referencia ? ' <span class="ref">Ref. ' + esc(m.referencia) + '</span>' : ''}<div class="chico">recibió ${esc(m.vendedor || '')}</div>`}${m.sinSubir ? '<span class="sinsubir">⏳ por subir</span>' : ''}</div><div class="m">${m.tipo === 'fiado' ? '+' : '−'}${fU(m.monto_usd)}</div>`;
     if (m.tipo === 'abono' && S.yo.es_admin) { const b = document.createElement('button'); b.className = 'an'; b.textContent = '🗑'; b.title = 'Borrar este pago';
-      b.onclick = async () => { if (!confirm('¿Borrar este pago de ' + fU(m.monto_usd) + '? La deuda vuelve a subir.')) return; try { await rpc('anular_abono', { p_pin: S.pin, p_id: m.id }); toast('Pago borrado'); abrirCuenta(id); cargarClientes(); } catch (e) { toast(msg(e)); } };
+      b.onclick = async () => { if (!confirm('¿Borrar este pago de ' + fU(m.monto_usd) + '? La deuda vuelve a subir.')) return;
+        if (abonosPend().some(a => a.id === m.id)) { guardar('abonosPend', abonosPend().filter(a => a.id !== m.id)); avisoCola(); toast('Pago borrado'); return abrirCuenta(id); }
+        try { await rpc('anular_abono', { p_pin: S.pin, p_id: m.id }); toast('Pago borrado'); abrirCuenta(id); cargarClientes(); } catch (e) { toast(msg(e)); } };
       d.querySelector('.m').appendChild(document.createElement('br')); d.querySelector('.m').appendChild(b); }
     ms.appendChild(d); });
   h.querySelector('#ccEnviar').onclick = () => {
     const txt = textoCuenta(r), tel = (r.cliente.telefono || '').replace(/\D/g, '');
     if (tel) window.open('https://wa.me/' + (tel.startsWith('0') ? '58' + tel.slice(1) : tel) + '?text=' + encodeURIComponent(txt), '_blank'); else abrirWhatsApp(txt);
   };
-  h.querySelector('#ccPagar').onclick = () => {
-    const p = h.querySelector('#ccPago');
-    p.innerHTML = `<div class="tarjeta"><label style="margin-top:0">¿Cuánto pagó en dólares?</label><input id="abU" type="number" inputmode="decimal" step="0.01" placeholder="0">
-      <label>¿Cuánto pagó en bolívares?</label><input id="abB" type="number" inputmode="decimal" step="0.01" placeholder="0">
-      <label>¿Cómo pagó los bolívares?</label><select id="abM"><option>Pago móvil</option><option>Punto de venta</option><option>Efectivo Bs</option><option>Transferencia</option></select>
-      <label>Código de referencia (si tiene)</label><input id="abR" inputmode="numeric" maxlength="30">
-      <div class="dos" style="margin-top:8px"><button class="btn sec" id="abTodo">Pagó todo (${fU(Math.max(0, deb))})</button><button class="btn" id="abOk">Guardar pago</button></div>
-      <div class="chico" id="abEq" style="margin-top:6px"></div></div>`;
-    const eq = () => { const u = (Number(p.querySelector('#abU').value) || 0) + (Number(p.querySelector('#abB').value) || 0) / tasa(); p.querySelector('#abEq').textContent = u ? 'Se le descuentan ' + fU(u) + ' de la deuda.' : ''; return r2(u); };
-    p.querySelector('#abU').oninput = eq; p.querySelector('#abB').oninput = eq;
-    p.querySelector('#abTodo').onclick = () => { p.querySelector('#abU').value = Math.max(0, deb).toFixed(2); p.querySelector('#abB').value = ''; eq(); };
-    p.querySelector('#abOk').onclick = async () => {
-      const u = eq(), pb = Number(p.querySelector('#abB').value) || 0; if (!(u > 0)) return toast('Escribe cuánto pagó');
-      try { await rpc('registrar_abono', { p_pin: S.pin, p: { id: uuid(), cliente_id: id, monto_usd: u, pago_usd: Number(p.querySelector('#abU').value) || 0, pago_bs: pb,
-          metodo: pb > 0 ? p.querySelector('#abM').value : 'Efectivo $', referencia: p.querySelector('#abR').value.trim(), tasa: tasa() } });
-        toast('✓ Pago guardado'); abrirCuenta(id); cargarClientes().then(() => { if (!$('pFiados').classList.contains('oculto')) pintarFiados(); }); }
-      catch (e) { toast(msg(e)); } };
-    p.scrollIntoView({ behavior: 'smooth' });
+  h.querySelector('#ccPagar').onclick = () => formPago(h, id);
+}
+/* ---------- PAGO O ABONO DE UN FIADO ---------- */
+// Se escribe en dólares o en bolívares y la otra moneda se calcula sola. «Parte y parte»: se escribe una y la otra completa lo que falta.
+const REF_ABONO = { 'Pago móvil': 'Referencia', 'Punto de venta': 'Código del papelito', 'Transferencia': 'Referencia' };
+const junto = x => x.replace(/Bs /g, 'Bs\u00a0');   // que «Bs» y su número no queden en renglones distintos
+const comoPago = a => [+a.pago_usd > 0 ? fU(a.pago_usd) + ' en efectivo' : '', +a.pago_bs > 0 ? fB(a.pago_bs) + (a.metodo === 'Efectivo Bs' ? ' en efectivo' : ' por ' + String(a.metodo || 'otro medio').toLowerCase()) : ''].filter(Boolean).join(' + ') || a.metodo || '';
+function formPago(h, id) {
+  const p = h.querySelector('#ccPago'), t = tasa(), deb = Math.max(0, +cuentaVista(id).deuda);
+  const F = { forma: '', ultima: '', mano: {}, sobra: deb > 0 ? 'vuelto' : 'favor' };   // forma: usd | bs | dos · mano: casillas escritas por la persona
+  p.innerHTML = `<div class="tarjeta pago">
+    <b class="pq">¿Cuánto te está pagando?</b>
+    <div class="par"><label>En dólares ($)<input id="abU" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" autocomplete="off"></label><i id="abSig">=</i><label>En bolívares (Bs)<input id="abB" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" autocomplete="off"></label></div>
+    <div class="chico" id="abAyuda" style="margin-top:6px"></div>
+    <div class="dos" id="abRap" style="margin-top:10px"><button class="btn sec" id="abTodo">Todo: ${fU(deb)}</button><button class="btn sec" id="abMitad">La mitad: ${fU(deb / 2)}</button></div>
+    <b class="pq" style="margin-top:16px">¿Cómo te paga?</b>
+    <div class="formas"><button data-f="usd">💵<span>Dólares</span></button><button data-f="bs">📱<span>Bolívares</span></button><button data-f="dos">💵📱<span>Parte y parte</span></button></div>
+    <div class="par medio oculto" id="abBox"><label>¿Por dónde?<select id="abM"><option>Pago móvil</option><option>Punto de venta</option><option>Efectivo Bs</option><option>Transferencia</option></select></label><label id="abRBox"><span id="abRLab"></span><input id="abR" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="si la tienes"></label></div>
+    <div class="pagores" id="abRes" aria-live="polite"></div>
+    <div class="dos"><button class="btn sec" id="abNo" style="flex:0 0 auto;font-size:15px;padding:14px 12px">Cancelar</button><button class="btn" id="abOk">Guardar pago</button></div></div>`;
+  const q = s => p.querySelector(s), U = q('#abU'), B = q('#abB'), M = q('#abM');
+  const n = i => Math.max(0, Number(i.value) || 0), pon = (i, v) => { i.value = v >= 0.005 ? r2(v).toFixed(2) : ''; };
+  const total = () => F.forma === 'dos' ? r2(n(U) + n(B) / t) : r2(n(U));
+  function cuentas() {   // lo que recibe, lo que baja de la deuda y lo que sobra
+    const u = total(), sobra = Math.max(0, r2(u - deb)); let pu = F.forma === 'bs' ? 0 : n(U), pb = F.forma === 'bs' || F.forma === 'dos' ? n(B) : 0;
+    const da = { pu, pb }, vuelto = sobra > 0 && F.sobra === 'vuelto' ? sobra : 0, sobraB = F.forma === 'bs' ? r2(pb - r2(deb * t)) : r2(sobra * t);
+    if (vuelto && F.forma === 'bs') pb = r2(pb - sobraB);   // se guarda lo que queda en la caja, sin el vuelto
+    else if (vuelto) { const x = Math.min(vuelto, pb / t); pb = pb - x * t; pu = pu - (vuelto - x); }
+    return { u, da, sobra, sobraB, vuelto, pu: r2(pu), pb: r2(pb), monto: vuelto ? deb : u, resta: Math.max(0, r2(deb - u)) };
+  }
+  function pintar() {
+    const c = cuentas(), dos = F.forma === 'dos', bs = F.forma === 'bs' || (dos && n(B) > 0), dual = x => junto(fU(x) + ' · ' + fB(x * t));
+    q('#abSig').textContent = dos ? '+' : '=';
+    q('#abAyuda').textContent = dos ? 'Escribe lo que te da en una y la otra se llena con lo que falta. Puedes cambiar las dos.' : `Escribe en una y la otra se calcula sola. 1\u00a0$\u00a0=\u00a0${junto(fB(t))}`;
+    q('#abRap').classList.toggle('oculto', dos || !(deb > 0));
+    p.querySelectorAll('.formas button').forEach(b => { b.classList.toggle('on', b.dataset.f === F.forma); b.setAttribute('aria-pressed', b.dataset.f === F.forma); });
+    U.classList.toggle('recibe', F.forma === 'usd' || (dos && n(U) > 0)); B.classList.toggle('recibe', bs);
+    q('#abBox').classList.toggle('oculto', !bs); q('#abRBox').classList.toggle('oculto', !REF_ABONO[M.value]); q('#abRLab').textContent = REF_ABONO[M.value] || '';
+    let x = '';
+    if (!(c.u > 0)) x = deb > 0 ? `Debe <b>${dual(deb)}</b>` : 'No debe nada. Lo que te dé queda a su favor.';
+    else {
+      x = `<div>${F.forma ? 'Recibes <b>' + junto(esc(comoPago({ pago_usd: c.da.pu, pago_bs: c.da.pb, metodo: M.value }))) + '</b>' : 'Paga <b>' + dual(c.u) + '</b>'}</div>`;
+      if (c.sobra > 0) x += (deb > 0 ? `<div class="dos" style="margin:8px 0"><button class="btn ${F.sobra === 'vuelto' ? 'cafe' : 'sec'}" data-s="vuelto">Le doy vuelto</button><button class="btn ${F.sobra === 'favor' ? 'cafe' : 'sec'}" data-s="favor">Queda a su favor</button></div>` : '')
+        + `<div class="ok">${c.vuelto ? 'Vuelto: ' : 'A su favor: '}${junto(fU(c.sobra) + ' · ' + fB(c.sobraB))}</div>`;
+      else x += c.resta > 0 ? `<div class="mal">Queda debiendo ${dual(c.resta)}</div>` : '<div class="ok">✓ Paga todo. Queda al día.</div>';
+    }
+    q('#abRes').innerHTML = x; q('#abRes').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { F.sobra = b.dataset.s; pintar(); });
+  }
+  function escribio(yo) {
+    const otra = yo === U ? B : U; F.ultima = yo.id; F.mano[yo.id] = yo.value !== '';
+    if (F.forma !== 'dos') { if (yo === U) { pon(B, n(U) * t); if (F.sola) { F.forma = ''; F.sola = false; } } else { pon(U, n(B) / t); if (!F.forma && n(B) > 0) { F.forma = 'bs'; F.sola = true; } } }
+    else if (!F.mano[otra.id]) { if (yo === U) pon(B, n(U) ? (deb - n(U)) * t : 0); else pon(U, n(B) ? deb - n(B) / t : 0); }
+    pintar();
+  }
+  function ponMonto(v) { v = r2(v); pon(U, v); pon(B, v * t); F.ultima = ''; F.mano = {}; pintar(); }
+  p.querySelectorAll('.formas button').forEach(b => b.onclick = () => {
+    const antes = F.forma, f = b.dataset.f; F.sola = false; if (f === antes) return;
+    if (f === 'dos') {   // lo que escribió se queda; la otra moneda completa la deuda
+      const yo = F.ultima === 'abU' ? U : F.ultima === 'abB' ? B : null; F.forma = f; F.mano = {};
+      if (yo && total() > 0 && r2(yo === U ? n(U) : n(B) / t) < deb) { (yo === U ? B : U).value = ''; return escribio(yo); }
+      U.value = B.value = ''; pintar(); return U.focus();
+    }
+    const v = total(), eraDos = antes === 'dos'; F.forma = f; if (eraDos) return ponMonto(v); pintar();
+  });
+  U.oninput = () => escribio(U); B.oninput = () => escribio(B); M.onchange = pintar;
+  q('#abTodo').onclick = () => ponMonto(deb); q('#abMitad').onclick = () => ponMonto(deb / 2);
+  q('#abNo').onclick = () => { p.innerHTML = ''; h.parentElement.scrollTop = 0; };
+  q('#abOk').onclick = ev => {
+    const c = cuentas(); if (!(c.monto > 0)) { toast('Escribe cuánto te está pagando'); return U.focus(); }
+    if (!F.forma) { toast('Toca cómo te paga: dólares, bolívares o parte y parte', 3000); return q('.formas').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (ev.target.disabled) return; ev.target.disabled = true;   // doble toque: un solo pago
+    const pago = { id: uuid(), cliente_id: S.idReal[id] || id, monto_usd: c.monto, pago_usd: c.pu, pago_bs: c.pb, metodo: c.pb > 0 ? M.value : 'Efectivo $', referencia: c.pb > 0 && REF_ABONO[M.value] ? q('#abR').value.trim() : '', tasa: t, hora: new Date().toISOString() };
+    if (c.vuelto) pago.nota = 'Dio ' + comoPago({ pago_usd: c.da.pu, pago_bs: c.da.pb, metodo: M.value }) + ', vuelto ' + fU(c.vuelto);
+    if (!guardar('abonosPend', [...abonosPend(), pago])) { ev.target.disabled = false; return alert('⚠️ El teléfono está lleno y el pago NO se guardó. Borra fotos o videos y prueba otra vez.'); }
+    toast('✓ Pago guardado. ' + (c.resta > 0 ? 'Queda debiendo ' + fU(c.resta) : c.sobra > 0 && !c.vuelto ? 'A su favor ' + fU(c.sobra) : 'Queda al día'), 3500);
+    pintarCuenta(h, S.idReal[id] || id, ''); h.parentElement.scrollTop = 0; if (vista === 'fiados') pintarFiados(); enviarCola();
   };
+  pintar(); p.scrollIntoView({ behavior: 'smooth' });
 }
 
 /* ---------- AVISOS (solo dueños) ---------- */
 async function cargarAvisos() {
   if (!S.yo || !S.yo.es_admin) return;
   let as; try { as = await rpc('avisos_lista', { p_pin: S.pin }); } catch { return; }
-  LS.set('avisos', as);
+  if (!Array.isArray(as)) return; LS.poner('avisos', as);
   const nuevos = as.filter(a => !a.leido);
   $('hAvisosN').textContent = nuevos.length ? (nuevos.length > 9 ? '9+' : nuevos.length) : '';
   // notificación del teléfono para lo que llegó y no se había mostrado
@@ -1330,6 +1622,7 @@ $('hAvisos').onclick = async () => {
 /* ---------- NAVEGACIÓN ---------- */
 const PANELES = { vender: 'pVender', cobrar: 'pCobrar', calc: 'pCalc', resumen: 'pResumen', fiados: 'pFiados', exist: 'pExist', ofertas: 'pOfertas', admin: 'pAdmin' };
 function ver(v) {
+  vista = v;
   Object.entries(PANELES).forEach(([k, id]) => $(id).classList.toggle('oculto', k !== v));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v || (v === 'cobrar' && b.dataset.v === 'vender')));
   $('barra').classList.toggle('oculto', v !== 'vender');
@@ -1338,6 +1631,7 @@ function ver(v) {
   if (v === 'ofertas') pintarPanelOfertas();
   if (v === 'exist') pintarExist();
   if (v === 'fiados') pintarFiados();
+  if (S.yo && Object.keys(S.carrito).length) guardarPedido();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => ver(b.dataset.v));
 function pintarTodo() { pintarTasa(); pintarVender(); avisoCola(); if (!$('pExist').classList.contains('oculto')) pintarExist(); }
@@ -1348,16 +1642,24 @@ function iniciar() {
   $('navAdmin').classList.toggle('oculto', !S.yo.es_admin);
   $('navOfertas').classList.toggle('oculto', !S.yo.es_admin);
   $('hAvisos').classList.toggle('oculto', !S.yo.es_admin);
-  pintarTodo(); cargarCatalogo(); enviarCola(); cargarAvisos(); cargarClientes(); ver('vender');
+  const p = LS.get('pedido', null);   // antes de pintar: pintar sin productos lo borra
+  catTxt = firmaCat(); S.carrito = {}; pintarTodo(); ver('vender'); recuperarPedido(p);
+  enviarCola(); cargarCatalogo(); cargarAvisos(); cargarClientes(); setTimeout(guardarEnTelefono, 3000);
 }
 const pinEnlace = (location.hash.match(/^#c=(\d{4,6})$/) || [])[1] || ((new URLSearchParams(location.search).get('c') || '').match(/^\d{4,6}$/) || [])[0];
 if (pinEnlace) history.replaceState(null, '', location.pathname);
-if (pinEnlace && pinEnlace !== S.pin && !cola().length) {
+if (pinEnlace && pinEnlace !== S.pin && !(S.pin && S.yo && faltaSubir())) {
   rpc('entrar', { p_pin: pinEnlace }).then(yo => { S.pin = pinEnlace; S.yo = yo; LS.set('pin', pinEnlace); LS.set('yo', yo); iniciar(); })
     .catch(e => { $('pinError').textContent = msg(e) + ' (el enlace no sirvió: escribe tu clave)'; if (S.pin && S.yo) iniciar(); });
 } else if (S.pin && S.yo) iniciar();
+else { try { $('pinError').textContent = sessionStorage.getItem('avisoEntrada') || (faltaSubir() ? 'Hay ' + faltaSubir() + ' por subir en este teléfono. Se suben cuando entres.' : ''); sessionStorage.removeItem('avisoEntrada'); } catch {} }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});   // que el teléfono no borre lo guardado para hacer espacio
 setInterval(() => { if (S.pin && navigator.onLine) { cargarCatalogo(); cargarAvisos(); } }, 120000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.pin) cargarAvisos(); });
+document.addEventListener('visibilitychange', () => {
+  if (!S.pin || !S.yo) return;
+  if (document.hidden) { if (vista === 'cobrar') guardarPedido(); if (cola().length) dejarEncargo(); return; }
+  enviarCola(); cargarAvisos(); if (Date.now() - (S.catEn || 0) > 45000) cargarCatalogo();
+});
 /* ---------- INSTALAR ---------- */
 let avisoInstalar = null;
 const yaInstalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -1367,7 +1669,14 @@ window.addEventListener('appinstalled', () => { avisoInstalar = null; ['btnInsta
   if (avisoInstalar) { avisoInstalar.prompt(); await avisoInstalar.userChoice; avisoInstalar = null; }
   else alert('Toca los tres puntitos ⋮ de Chrome (arriba a la derecha) y luego «Instalar app» o «Agregar a pantalla principal».');
 });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const habia = !!navigator.serviceWorker.controller; let nueva = false, mirado = Date.now();
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - mirado > 10 * 60e3) { mirado = Date.now(); reg.update().catch(() => {}); } })).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { nueva = habia; setTimeout(guardarEnTelefono, 1000); });
+  // una versión nueva se pone sola cuando la app queda de fondo y no hay nada a medias
+  document.addEventListener('visibilitychange', () => { if (document.hidden && nueva && vista === 'vender' && !Object.keys(S.carrito).length && $('hoja').classList.contains('oculto')) location.reload(); });
+}
 </script>
 </body>
 </html>
